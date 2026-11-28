@@ -10,6 +10,8 @@
   --accent-text: #bf4c14; /* orange that stays readable as text on light bg */
   --accent-soft: #fff1eb;
   --on-accent: #ffffff;
+  --live: #00bd7d; /* Cloudflare's green */
+  --live-light: #5ee9b5; /* Cloudflare's emerald-300, the "beep" flash */
 
   /* Surfaces */
   --bg: #ffffff;
