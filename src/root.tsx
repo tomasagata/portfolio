@@ -13,11 +13,17 @@ import './index.css'
 
 export const links: LinksFunction = () => [
   { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+  { rel: 'canonical', href: site.url },
 ]
 
 export const meta: MetaFunction = () => [
   { title: site.name },
   { name: 'description', content: site.description },
+  { property: 'og:type', content: 'website' },
+  { property: 'og:url', content: site.url },
+  { property: 'og:title', content: site.name },
+  { property: 'og:description', content: site.description },
+  { name: 'twitter:card', content: 'summary' },
 ]
 
 export function Layout({ children }: { children: ReactNode }) {
