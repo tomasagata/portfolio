@@ -50,7 +50,8 @@ function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>
+          {/* The year is baked in at build time, so it can differ from the browser's after New Year. */}
+          <span suppressHydrationWarning>
             © {year} {site.name}
           </span>
           <a className="footer-link" href={site.appsUrl}>

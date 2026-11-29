@@ -4,6 +4,7 @@ export const site = {
   name: 'Tomas Agata',
   initials: 'TA',
   tagline: 'Engineer. Builder. Shipping things that work.',
+  description: 'Portfolio of Tomas Agata: experience, achievements and live projects.',
   appsUrl: 'https://apps.tomasagata.dev',
   appsLabel: 'Live apps',
 }

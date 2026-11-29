@@ -1,4 +1,5 @@
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import { reactRouter } from '@react-router/dev/vite'
+import { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import { defineConfig } from 'vite'
 
@@ -9,7 +10,8 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [
-    react(),
-    babel({ presets: [reactCompilerPreset()] })
+    // React Router handles JSX and React Refresh itself, so `react()` is not added here.
+    reactRouter(),
+    babel({ presets: [reactCompilerPreset()] }),
   ],
 })
