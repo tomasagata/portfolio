@@ -38,10 +38,9 @@ export const footerGroups: FooterGroup[] = [
   },
   {
     title: 'Connect',
-    // TODO: replace these placeholders with your real profiles.
     links: [
-      { label: 'GitHub', href: 'https://github.com/', external: true },
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/', external: true },
+      { label: 'GitHub', href: 'https://github.com/tomasagata', external: true },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/tomasagata/', external: true },
       { label: 'Contact', href: '/#contact' },
     ],
   },
