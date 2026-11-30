@@ -6,17 +6,6 @@ import { ArrowUpRight, Target } from './icons.tsx'
 import { Brand } from './Logo.tsx'
 import './Navbar.css'
 
-/** The old highlighted Live apps button. Still used by the footer and home until they move over. */
-export function AppsButton({ className = '' }: { className?: string }) {
-  return (
-    <a className={`cta ${className}`} href={site.appsUrl}>
-      <span className="cta-live" aria-hidden="true" />
-      <span>{site.appsLabel}</span>
-      <ArrowUpRight className="cta-arrow" />
-    </a>
-  )
-}
-
 /**
  * The "Check my fit" call to action. It has three states:
  * - on the fit pages: outlined and marked as the current page
