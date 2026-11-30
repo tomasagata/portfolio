@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router'
-import { navLinks, site, type NavItem } from '../site.ts'
-import { ArrowUpRight } from './icons.tsx'
-import { Logo } from './Logo.tsx'
+import { Link, NavLink, useLocation } from 'react-router'
+import { useActiveRole } from '../fit/activeRole.ts'
+import { navLinks, site } from '../site.ts'
+import { ArrowUpRight, Target } from './icons.tsx'
+import { Brand } from './Logo.tsx'
 import './Navbar.css'
 
-/** The highlighted call-to-action, styled after Raycast's "Download" button. */
+/** The old highlighted Live apps button. Still used by the footer and home until they move over. */
 export function AppsButton({ className = '' }: { className?: string }) {
   return (
     <a className={`cta ${className}`} href={site.appsUrl}>
@@ -16,19 +17,41 @@ export function AppsButton({ className = '' }: { className?: string }) {
   )
 }
 
-function NavItemLink({ item, onClick }: { item: NavItem; onClick: () => void }) {
-  // Hash links point at sections, so they never get the "current page" style.
-  if (item.to.includes('#')) {
+/**
+ * The "Check my fit" call to action. It has three states:
+ * - on the fit pages: outlined and marked as the current page
+ * - with an active role elsewhere: "Your fit report", showing the role
+ * - otherwise: a filled orange pill with a notification dot
+ */
+function FitButton({ onClick }: { onClick: () => void }) {
+  const { pathname } = useLocation()
+  const { activeRole } = useActiveRole()
+
+  if (pathname.startsWith('/fit')) {
     return (
-      <Link className="nav-link" to={item.to} onClick={onClick}>
-        {item.label}
+      <Link className="fit-cta is-current" to="/fit" aria-current="page" onClick={onClick}>
+        <Target />
+        Check my fit
       </Link>
     )
   }
+
+  if (activeRole) {
+    return (
+      <Link className="fit-cta has-role" to="/fit/report" onClick={onClick}>
+        <Target />
+        Your fit report
+        <span className="fit-cta-role">{activeRole.role}</span>
+      </Link>
+    )
+  }
+
   return (
-    <NavLink className="nav-link" to={item.to} onClick={onClick}>
-      {item.label}
-    </NavLink>
+    <Link className="fit-cta" to="/fit" onClick={onClick}>
+      <Target />
+      Check my fit
+      <span className="fit-cta-dot" aria-hidden="true" />
+    </Link>
   )
 }
 
@@ -43,10 +66,7 @@ function Navbar() {
     >
       <nav className="navbar" aria-label="Main">
         <div className="nav-brand">
-          <Link className="nav-logo" to="/" onClick={close}>
-            <Logo />
-            <span className="nav-logo-name">{site.name}</span>
-          </Link>
+          <Brand onClick={close} />
           <button
             type="button"
             className="nav-toggle"
@@ -62,14 +82,23 @@ function Navbar() {
         </div>
 
         <div className="nav-menu" id="nav-menu">
-          <div className="nav-links">
-            {navLinks.map((item) => (
-              <NavItemLink key={item.to} item={item} onClick={close} />
-            ))}
-          </div>
-          <div className="nav-secondary">
-            <AppsButton />
-          </div>
+          <FitButton onClick={close} />
+          {navLinks.map((item) => (
+            <NavLink className="nav-link" key={item.to} to={item.to} onClick={close}>
+              {item.label}
+            </NavLink>
+          ))}
+          <a
+            className="nav-link nav-external"
+            href={site.appsUrl}
+            target="_blank"
+            rel="noopener"
+            onClick={close}
+          >
+            {site.appsLabel}
+            <ArrowUpRight size={13} />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </div>
       </nav>
     </header>

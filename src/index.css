@@ -133,6 +133,7 @@ body {
 
 .page {
   flex: 1;
+  padding-top: var(--nav-offset); /* room for the fixed nav */
 }
 
 a {

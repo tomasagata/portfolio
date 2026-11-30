@@ -1,6 +1,6 @@
 .hero {
   position: relative;
-  padding: calc(var(--nav-offset) + 120px) 0 120px;
+  padding: 120px 0;
   overflow: hidden;
 
   /* Cloudflare-style dot grid, fading out towards the edges */
