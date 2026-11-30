@@ -8,4 +8,6 @@ export default [
     route('experience', 'experience/Experience.tsx'),
     route('contact', 'contact/Contact.tsx'),
   ]),
+  // Share links stand alone: the hiring manager sees the resume, not the site chrome.
+  route('r/:slug', 'share/SharedResume.tsx'),
 ] satisfies RouteConfig

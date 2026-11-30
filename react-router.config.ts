@@ -5,5 +5,6 @@ export default {
   appDirectory: 'src',
   // No runtime server: build static HTML for every route (served by Cloudflare Pages).
   ssr: false,
-  prerender: true,
+  // Every static route, plus the sample share link (/r/:slug is dynamic).
+  prerender: ({ getStaticPaths }) => [...getStaticPaths(), '/r/sample'],
 } satisfies Config
