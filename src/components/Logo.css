@@ -2,6 +2,19 @@
   flex: none;
 }
 
+/* A 1.1s blink, cursor visible half the time. */
+@media (prefers-reduced-motion: no-preference) {
+  .logo-blink .logo-cursor {
+    animation: logo-blink 1.1s step-end infinite;
+  }
+}
+
+@keyframes logo-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 .brand {
   display: inline-flex;
   align-items: center;

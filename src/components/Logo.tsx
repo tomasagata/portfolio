@@ -3,10 +3,19 @@ import { site } from '../site.ts'
 import './Logo.css'
 
 /** The "ta_" mark: a dark tile with "ta" and an orange underscore cursor. */
-export function Logo({ size = 32, label }: { size?: number; label?: string }) {
+export function Logo({
+  size = 32,
+  label,
+  blink = false,
+}: {
+  size?: number
+  label?: string
+  /** Blink the underscore cursor, like a terminal prompt. */
+  blink?: boolean
+}) {
   return (
     <svg
-      className="logo"
+      className={blink ? 'logo logo-blink' : 'logo'}
       width={size}
       height={size}
       viewBox="0 0 64 64"
@@ -23,7 +32,7 @@ export function Logo({ size = 32, label }: { size?: number; label?: string }) {
       >
         ta
       </text>
-      <rect x="42" y="37" width="11" height="4" rx="1" fill="#F6821F" />
+      <rect className="logo-cursor" x="42" y="37" width="11" height="4" rx="1" fill="#F6821F" />
     </svg>
   )
 }
@@ -32,15 +41,17 @@ export function Logo({ size = 32, label }: { size?: number; label?: string }) {
 export function Brand({
   size = 32,
   className = '',
+  blink = false,
   onClick,
 }: {
   size?: number
   className?: string
+  blink?: boolean
   onClick?: () => void
 }) {
   return (
     <Link className={`brand ${className}`} to="/" onClick={onClick}>
-      <Logo size={size} />
+      <Logo size={size} blink={blink} />
       <span className="brand-name">{site.wordmark}</span>
     </Link>
   )

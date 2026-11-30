@@ -8,7 +8,6 @@ import {
   type LinksFunction,
   type MetaFunction,
 } from 'react-router'
-import { useBlinkingFavicon } from './components/useBlinkingFavicon.ts'
 import { pageMeta } from './meta.ts'
 import './index.css'
 
@@ -42,7 +41,6 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  useBlinkingFavicon()
   return <Outlet />
 }
 

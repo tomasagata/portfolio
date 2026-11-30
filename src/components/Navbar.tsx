@@ -55,7 +55,7 @@ function Navbar() {
     >
       <nav className="navbar" aria-label="Main">
         <div className="nav-brand">
-          <Brand onClick={close} />
+          <Brand blink onClick={close} />
           <button
             type="button"
             className="nav-toggle"
