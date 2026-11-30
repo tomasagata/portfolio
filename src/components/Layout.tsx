@@ -1,10 +1,23 @@
 import { useEffect } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, useLocation, useMatches } from 'react-router'
 import Navbar from './Navbar.tsx'
-import Footer from './Footer.tsx'
+import Footer, { type FooterVariant } from './Footer.tsx'
+
+/** Routes export `handle` to pick their footer, e.g. `export const handle: RouteHandle = { footer: 'compact' }`. */
+export type RouteHandle = { footer?: FooterVariant }
+
+function useFooterVariant(): FooterVariant {
+  const matches = useMatches()
+  for (let i = matches.length - 1; i >= 0; i--) {
+    const footer = (matches[i].handle as RouteHandle | undefined)?.footer
+    if (footer) return footer
+  }
+  return 'full'
+}
 
 function Layout() {
   const { hash, key } = useLocation()
+  const footer = useFooterVariant()
 
   // Scroll to "/#section" targets after navigation, or to the top otherwise.
   // Keyed on `key` so clicking the same section link twice still scrolls.
@@ -22,7 +35,7 @@ function Layout() {
       <main className="page">
         <Outlet />
       </main>
-      <Footer />
+      <Footer variant={footer} />
     </>
   )
 }
