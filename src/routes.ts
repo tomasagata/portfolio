@@ -5,5 +5,6 @@ export default [
     index('home/Home.tsx'),
     route('fit', 'fit/FitCheck.tsx'),
     route('fit/report', 'fit/FitReport.tsx'),
+    route('experience', 'experience/Experience.tsx'),
   ]),
 ] satisfies RouteConfig

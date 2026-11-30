@@ -1,0 +1,417 @@
+/* The page fills the viewport: header, a bento that stretches, a CTA strip. */
+.xp-page {
+  min-height: calc(100svh - var(--nav-offset) - 56px);
+  display: flex;
+  flex-direction: column;
+}
+
+.xp-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 28px 18px;
+
+  .eyebrow {
+    font-size: 13px;
+  }
+
+  h1 {
+    margin-top: 8px;
+    font-size: clamp(34px, 6vw, 44px);
+    line-height: 1;
+    letter-spacing: -1.5px;
+  }
+}
+
+.xp-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 15px;
+}
+
+.download-cv {
+  padding: 10px 14px;
+
+  svg {
+    color: var(--accent);
+  }
+
+  &.btn-sm {
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+}
+
+.xp-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- Bento ---------- */
+.xp-bento {
+  flex: 1;
+  min-height: 430px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.xp-bento-right {
+  flex: 7 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.xp-bento-row {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.xp-widget {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  transition: border-color 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--accent);
+
+    .xp-widget-expand {
+      color: var(--accent);
+    }
+  }
+}
+
+.xp-widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.xp-widget-expand {
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+
+.xp-min {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.xp-logo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 1px dashed var(--dashed);
+  border-radius: var(--radius-md);
+  background: var(--chip);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.xp-job-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.xp-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px dashed var(--dashed);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 13px/1 var(--font-mono);
+}
+
+/* Years & companies */
+.xp-years-card {
+  flex: 5 1 380px;
+  min-height: 360px;
+  padding: 22px 24px;
+  background-image: radial-gradient(ellipse 70% 45% at 0% 0%, var(--glow), transparent 70%);
+}
+
+.xp-totals {
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  color: var(--text-muted);
+
+  > span {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 18px;
+  }
+
+  > span + span {
+    gap: 8px;
+    padding-bottom: 4px;
+    font-size: 16px;
+  }
+}
+
+.xp-huge,
+.xp-large {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.xp-huge {
+  font-size: 80px;
+  line-height: 0.9;
+  letter-spacing: -3px;
+}
+
+.xp-large {
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.xp-bars {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.xp-bar-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 12px;
+}
+
+.xp-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--text-muted);
+  font: 400 12px/1 var(--font-mono);
+}
+
+.xp-bar-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.xp-bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+
+  .mono {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+.xp-bar-company {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xp-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--chip);
+}
+
+.xp-bar-fill {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--past-bar);
+
+  &.is-current {
+    background: var(--accent);
+  }
+}
+
+.xp-bar-len {
+  font-size: 13px;
+  text-align: right;
+}
+
+/* Current company */
+.xp-current-card {
+  flex: 4 1 260px;
+}
+
+.xp-card-company {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.xp-current-card .xp-min .muted {
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+.xp-current-foot {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+
+  .badge {
+    padding: 4px 10px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+}
+
+/* Degrees & certs */
+.xp-certs-card {
+  flex: 3 1 220px;
+  gap: 12px;
+}
+
+.xp-cred-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.xp-cred-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  svg {
+    flex: none;
+    color: var(--accent);
+  }
+
+  strong {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+}
+
+/* Roles & stack */
+.xp-stack-card {
+  flex: 1;
+}
+
+.xp-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .chip {
+    padding: 6px 12px;
+    font-weight: 500;
+  }
+}
+
+.xp-tools {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+}
+
+.xp-tool {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.xp-tool-label {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- CTA strip ---------- */
+.xp-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 28px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  background-image: radial-gradient(ellipse 60% 90% at 0% 0%, var(--glow), transparent 70%);
+
+  h2 {
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+  }
+
+  p {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}
+
+.xp-cta-text {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.xp-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

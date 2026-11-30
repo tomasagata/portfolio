@@ -17,17 +17,19 @@ function useFooterVariant(): FooterVariant {
 }
 
 function Layout() {
-  const { hash, key } = useLocation()
+  const { pathname, hash, key } = useLocation()
   const footer = useFooterVariant()
 
-  // Scroll to "/#section" targets after navigation, or to the top otherwise.
-  // Keyed on `key` so clicking the same section link twice still scrolls.
+  // New page: start at the top. Hash-only changes (opening an Experience
+  // dialog, say) keep the scroll position.
   useEffect(() => {
-    if (hash) {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' })
-    } else {
-      window.scrollTo(0, 0)
-    }
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  // Scroll to "#section" targets that exist on the page. Keyed on `key` so
+  // clicking the same section link twice still scrolls.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' })
   }, [hash, key])
 
   return (
