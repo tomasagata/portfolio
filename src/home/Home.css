@@ -63,9 +63,9 @@
   min-height: 36px;
   padding: 8px 14px;
   border-radius: var(--radius);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-raised);
-  color: var(--text-loud);
+  border: 1px solid var(--secondary-border);
+  background: var(--card);
+  color: var(--text);
   font-size: 14px;
   font-weight: 500;
   transition:

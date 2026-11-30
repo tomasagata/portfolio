@@ -14,9 +14,9 @@
   align-items: center;
   gap: 64px;
   padding: 0 0 48px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--card-border);
   background:
-    radial-gradient(49.41% 64.58% at 49.4% 0, var(--footer-glow) 0%, transparent 100%),
+    radial-gradient(49.41% 64.58% at 49.4% 0, var(--glow) 0%, transparent 100%),
     var(--footer-bg);
   overflow: hidden;
 }
@@ -59,7 +59,7 @@
 }
 
 .footer-group-head {
-  color: var(--text-loud);
+  color: var(--text);
   font-size: 14px;
   font-weight: 500;
   line-height: 160%;
@@ -85,7 +85,7 @@
   transition: color 0.3s;
 
   &:hover {
-    color: var(--text-loud);
+    color: var(--text);
 
     .footer-external {
       transform: translate(1px, -1px);
@@ -109,7 +109,7 @@
   width: calc(100% - 48px);
   max-width: calc(var(--content) - 48px);
   padding-top: 32px;
-  border-top: 1px dashed var(--border);
+  border-top: 1px dashed var(--card-border);
   color: var(--text-muted);
   font-size: 14px;
 }
