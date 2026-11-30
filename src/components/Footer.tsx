@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import { footerGroups, site, type FooterLink } from '../site.ts'
-import { AppsButton, ArrowUpRight, Monogram } from './Navbar.tsx'
+import { ArrowUpRight } from './icons.tsx'
+import { Logo } from './Logo.tsx'
+import { AppsButton } from './Navbar.tsx'
 import './Footer.css'
 
 const year = new Date().getFullYear()
@@ -30,7 +32,7 @@ function Footer() {
         <div className="footer-links">
           <div className="footer-brand">
             <Link className="nav-logo" to="/">
-              <Monogram />
+              <Logo />
               <span>{site.name}</span>
             </Link>
             <p>{site.tagline}</p>

@@ -1,29 +1,9 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { navLinks, site, type NavItem } from '../site.ts'
+import { ArrowUpRight } from './icons.tsx'
+import { Logo } from './Logo.tsx'
 import './Navbar.css'
-
-export function Monogram() {
-  return (
-    <span className="monogram" aria-hidden="true">
-      {site.initials}
-    </span>
-  )
-}
-
-export function ArrowUpRight({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.5"
-        d="M6.25 3.75h6m0 0v6m0-6-8.5 8.5"
-      />
-    </svg>
-  )
-}
 
 /** The highlighted call-to-action, styled after Raycast's "Download" button. */
 export function AppsButton({ className = '' }: { className?: string }) {
@@ -64,7 +44,7 @@ function Navbar() {
       <nav className="navbar" aria-label="Main">
         <div className="nav-brand">
           <Link className="nav-logo" to="/" onClick={close}>
-            <Monogram />
+            <Logo />
             <span className="nav-logo-name">{site.name}</span>
           </Link>
           <button

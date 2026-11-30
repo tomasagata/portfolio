@@ -1,0 +1,14 @@
+.logo {
+  flex: none;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+
+.brand-name {
+  font: 500 17px/1 var(--font-mono);
+}

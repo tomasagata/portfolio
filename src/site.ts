@@ -2,7 +2,7 @@
 
 export const site = {
   name: 'Tomas Agata',
-  initials: 'TA',
+  wordmark: 'tomas.agata',
   tagline: 'Engineer. Builder. Shipping things that work.',
   description: 'Portfolio of Tomas Agata: experience, achievements and live projects.',
   url: 'https://tomasagata.dev',
