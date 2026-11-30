@@ -4,5 +4,6 @@ export default [
   layout('components/Layout.tsx', [
     index('home/Home.tsx'),
     route('fit', 'fit/FitCheck.tsx'),
+    route('fit/report', 'fit/FitReport.tsx'),
   ]),
 ] satisfies RouteConfig
