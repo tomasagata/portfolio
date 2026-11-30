@@ -159,8 +159,9 @@
 
 .xp-totals {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: 28px;
+  gap: 8px 28px;
   color: var(--text-muted);
 
   > span {
@@ -184,7 +185,7 @@
 }
 
 .xp-huge {
-  font-size: 80px;
+  font-size: clamp(56px, 14vw, 80px);
   line-height: 0.9;
   letter-spacing: -3px;
 }
