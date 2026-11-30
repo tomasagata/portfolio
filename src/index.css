@@ -125,6 +125,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Modal dialogs (chat, experience details) keep the page behind them still. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   min-height: 100svh;

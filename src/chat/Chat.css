@@ -1,0 +1,256 @@
+/* ---------- Launcher ---------- */
+.chat-launcher {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border: 1px solid var(--nav-border);
+  border-radius: 999px;
+  background: var(--nav);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  transition: border-color 0.2s;
+
+  svg {
+    color: var(--accent);
+  }
+
+  &:hover,
+  &.is-highlighted {
+    border-color: var(--accent);
+  }
+
+  @media (min-width: 768px) {
+    right: 32px;
+    bottom: 32px;
+  }
+}
+
+/* ---------- Drawer ---------- */
+.chat-drawer {
+  width: min(460px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--nav-border);
+  background: var(--nav);
+  color: var(--text);
+
+  &::backdrop {
+    background: var(--overlay);
+  }
+
+  &[open] {
+    animation: chat-slide-in 0.25s ease-out;
+  }
+}
+
+@keyframes chat-slide-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chat-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+  border-bottom: 1px dashed var(--dashed);
+}
+
+.chat-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chat-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  h2 {
+    font-size: 17px;
+    font-weight: 600;
+  }
+}
+
+.chat-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--chip);
+    color: var(--text);
+  }
+}
+
+.chat-context {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  font: 400 12px/1.4 var(--font-mono);
+}
+
+.chat-messages {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+}
+
+.chat-bubble {
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.chat-bubble-user {
+  align-self: flex-end;
+  max-width: 80%;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.chat-answer {
+  align-self: flex-start;
+  max-width: 92%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-bubble-assistant {
+  padding: 12px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 14px 14px 14px 4px;
+  background: var(--card);
+  line-height: 1.55;
+}
+
+.chat-app {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+
+  .btn {
+    padding: 8px 12px;
+  }
+}
+
+.chat-app-thumb {
+  flex: none;
+  width: 64px;
+  height: 48px;
+  border: 1px dashed var(--dashed);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.chat-app-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.chat-app-name {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chat-source {
+  color: var(--text-muted);
+  font: 400 12px/1.4 var(--font-mono);
+}
+
+.chat-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 22px 22px;
+  border-top: 1px dashed var(--dashed);
+}
+
+.chat-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  .chip {
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+
+  .input {
+    flex: 1;
+    min-width: 0;
+    border-radius: var(--radius-md);
+  }
+}
+
+.chat-send {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--accent-hover);
+  }
+}
+
+.chat-note {
+  color: var(--text-muted);
+  font-size: 13px;
+}

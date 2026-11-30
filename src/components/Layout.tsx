@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation, useMatches } from 'react-router'
+import { ChatProvider } from '../chat/ChatDrawer.tsx'
 import Navbar from './Navbar.tsx'
 import Footer, { type FooterVariant } from './Footer.tsx'
 
@@ -30,13 +31,13 @@ function Layout() {
   }, [hash, key])
 
   return (
-    <>
+    <ChatProvider>
       <Navbar />
       <main className="page">
         <Outlet />
       </main>
       <Footer variant={footer} />
-    </>
+    </ChatProvider>
   )
 }
 
