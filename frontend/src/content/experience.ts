@@ -171,10 +171,12 @@ const toolsByName = new Map(record.tools.map((t) => [t.name, t]))
 function tool(name: string): Tool {
   const t = toolsByName.get(name)
   if (!t) {
-    throw new Error(
+    const message =
       `content/experience.ts lists "${name}", which no job's stack in backend/data/record/jobs.yaml has. ` +
-        `Known tools: ${[...toolsByName.keys()].join(', ')}`,
-    )
+      `Known tools: ${[...toolsByName.keys()].join(', ')}`
+    // Prerendering reports only "500" for a thrown error, so print the reason for the build log.
+    console.error(message)
+    throw new Error(message)
   }
   return {
     mark: markFor(name),
