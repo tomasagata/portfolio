@@ -29,3 +29,6 @@ dist-ssr
 # React Router
 build
 .react-router/
+
+# Generated from backend/data/record by `npm run record`
+src/content/record.generated.json

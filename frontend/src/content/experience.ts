@@ -1,4 +1,72 @@
-// Career record shown on /experience. Text in [brackets] is a placeholder.
+// What /experience shows, built from the career record (./record.ts). Facts come from the YAML;
+// only the presentation choices below (which tools go in which area, their short marks) are
+// written here.
+
+import { monthRange, monthYear, yearRange } from '../fit/format.ts'
+import { record, shortDuration, yearsLabel } from './record.ts'
+
+/* ---------- Presentation config ---------- */
+
+/** Short marks for tool badges. Tools not listed get their initials. */
+const marks: Record<string, string> = {
+  'AWS EKS': 'EKS',
+  'Claude Code': 'CC',
+  'GitHub Actions': 'GH',
+  'GitLab CI': 'GL',
+  'Huawei Cloud': 'HC',
+  Ansible: 'An',
+  C: 'C',
+  Docker: 'Dk',
+  eBPF: 'eB',
+  FastAPI: 'FA',
+  Go: 'Go',
+  Grafana: 'Gf',
+  Helm: 'Hm',
+  Kubernetes: 'K8s',
+  PostgreSQL: 'Pg',
+  Prometheus: 'Pr',
+  Python: 'Py',
+  Terraform: 'Tf',
+}
+
+/**
+ * The areas on the Roles & stack card and table. Tool names must match a job's `stack` in
+ * jobs.yaml exactly; a name that doesn't fails the build.
+ */
+const areaConfig = [
+  { name: 'Backend', role: 'Backend Engineer', tools: ['Go', 'Python', 'FastAPI', 'PostgreSQL'] },
+  {
+    name: 'Platform & Infra',
+    role: 'Platform / Infra Engineer',
+    tools: ['Kubernetes', 'Docker', 'Helm', 'Terraform', 'Ansible', 'AWS EKS', 'GitHub Actions'],
+  },
+  {
+    name: 'Networking & Observability',
+    role: 'Systems Engineer',
+    tools: ['C', 'eBPF', 'Prometheus', 'Grafana'],
+  },
+]
+
+/* ---------- Built from the record ---------- */
+
+export const markFor = (name: string) =>
+  marks[name] ??
+  (name.includes(' ')
+    ? name
+        .split(/\s+/)
+        .map((w) => w[0])
+        .join('')
+        .slice(0, 3)
+    : name.slice(0, 2))
+
+/** Stand-in for a company logo: "University of Amsterdam" -> "UA". */
+export const initials = (company: string) =>
+  company
+    .split(/\s+/)
+    .filter((w) => /^[A-Z0-9]/.test(w))
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
 
 export type Job = {
   company: string
@@ -7,153 +75,121 @@ export type Job = {
   length: string
   /** Bar width on the Years card, relative to the longest stint. */
   bar: string
-  current?: boolean
-  summary: string
-  whatIDid: string
+  current: boolean
+  /** What the company does. */
+  about: string | null
+  /** What I did there. */
+  summary: string | null
   results: string[]
   stack: string[]
 }
 
-const job = (company: string, dates: string, bar: string, current = false): Job => ({
-  company,
-  role: '[Role title]',
-  dates,
-  length: '[n] yrs',
-  bar,
-  current,
-  summary: '[What the company does and who it serves, in one or two lines]',
-  whatIDid:
-    '[Two or three sentences: the team you were on, the problem you owned and how you approached it.]',
-  results: ['[Outcome with a number]', '[Outcome with a number]', '[Outcome with a number]'],
-  stack: ['[stack]', '[stack]', '[stack]', '[stack]'],
-})
+const longest = Math.max(1, ...record.jobs.map((j) => j.months))
 
 /** Newest first. */
-export const jobs: Job[] = [
-  job('[Current company]', '[start] – now', '45%', true),
-  job('[Company]', '[start] – [end]', '70%'),
-  job('[Company]', '[start] – [end]', '35%'),
-  job('[Company]', '[start] – [end]', '25%'),
-]
+export const jobs: Job[] = record.jobs.map((j) => ({
+  company: j.company,
+  role: j.role,
+  dates: monthRange(j.start, j.end),
+  length: shortDuration(j.months),
+  bar: `${Math.max(6, Math.round((j.months / longest) * 100))}%`,
+  current: j.current,
+  about: j.about,
+  summary: j.summary,
+  results: j.results,
+  stack: j.stack,
+}))
 
-export const totals = { years: '[n]', companies: '[n]' }
-
-export const current = {
-  company: '[Company]',
-  role: '[Role title]',
-  oneLiner: '[What the company does, in one line]',
-  since: 'Since [month year]',
-  tenure: '[n] yrs',
-  about: '[What the company does, who uses it and why it matters, in two lines]',
-  facts: [
-    { k: 'TEAM', v: '[Team name, size]' },
-    { k: 'REPORTS TO', v: '[Title]' },
-    { k: 'WHERE', v: '[Remote · City]' },
-    { k: 'SCOPE', v: '[What you own end to end]' },
-  ],
-  now: [
-    {
-      title: '[Project or initiative]',
-      body: '[What it is and why it matters, in one line]',
-      status: '[In progress]',
-    },
-    {
-      title: '[Project or initiative]',
-      body: '[What it is and why it matters, in one line]',
-      status: '[Shipped]',
-    },
-    {
-      title: '[Project or initiative]',
-      body: '[What it is and why it matters, in one line]',
-      status: '[Planning]',
-    },
-  ],
-  tools: [
-    { mark: 'Go', name: 'Go' },
-    { mark: 'K8s', name: 'Kubernetes' },
-    { mark: 'Pg', name: 'PostgreSQL' },
-    { mark: 'Py', name: 'Python' },
-    { mark: '[ ]', name: '[Tool]' },
-  ],
+export const totals = {
+  years: yearsLabel(record.totals.months),
+  companies: String(record.totals.companies),
 }
 
-export type Degree = { name: string; school: string; years: string; focus: string }
-export type Cert = { name: string; issuer: string; year: string; expires: string; id: string; verifyUrl: string }
+/** The current job, or the latest one if there's no current job. */
+const now = record.jobs.find((j) => j.current) ?? record.jobs[0]
 
-export const degrees: Degree[] = [
-  { name: '[Degree]', school: '[University]', years: '[start] – [end]', focus: '[Focus area, thesis or honours]' },
-  { name: '[Degree]', school: '[University]', years: '[start] – [end]', focus: '[Focus area, thesis or honours]' },
-]
+export const current = {
+  company: now.company,
+  role: now.role,
+  location: now.location,
+  since: now.current ? `Since ${monthYear(now.start)}` : monthRange(now.start, now.end),
+  tenure: shortDuration(now.months),
+  about: now.about ?? now.summary,
+  facts: [
+    { k: 'TEAM', v: now.team },
+    { k: 'REPORTS TO', v: now.reports_to },
+    { k: 'WHERE', v: now.location },
+    { k: 'SCOPE', v: now.scope },
+  ].filter((f): f is { k: string; v: string } => Boolean(f.v)),
+  now: now.projects,
+  /** Shown when there are no projects. */
+  results: now.results,
+  tools: now.stack.map((name) => ({ mark: markFor(name), name })),
+}
 
-const cert = (): Cert => ({
-  name: '[Certification]',
-  issuer: '[Issuer]',
-  year: '[year]',
-  expires: '[valid until year]',
-  id: '[credential-id]',
-  verifyUrl: '#',
-})
+export type Degree = { name: string; school: string; years: string; year: string; focus: string | null }
 
-export const certs: Cert[] = [cert(), cert(), cert()]
+export const degrees: Degree[] = record.education.map((e) => ({
+  name: e.degree,
+  school: e.school,
+  years: yearRange(e.start, e.end),
+  year: e.end.slice(0, 4),
+  focus: e.focus,
+}))
+
+export type Cert = {
+  name: string
+  issuer: string
+  year: string
+  expires: string | null
+  id: string | null
+  verifyUrl: string | null
+}
+
+export const certs: Cert[] = record.certifications.map((c) => ({
+  name: c.name,
+  issuer: c.issuer,
+  year: String(c.year),
+  expires: c.expires ? `valid until ${c.expires}` : null,
+  id: c.credential_id,
+  verifyUrl: c.verify_url,
+}))
 
 export type Tool = {
   mark: string
   name: string
   years: string
+  months: number
   /** One entry per job, same order as `jobs`. */
   usedAt: boolean[]
 }
 
 export type Area = { name: string; role: string; tools: Tool[] }
 
-const tool = (mark: string, name: string, usedAt: number[]): Tool => ({
-  mark,
-  name,
-  years: '[n] yrs',
-  usedAt: usedAt.map(Boolean),
-})
+const toolsByName = new Map(record.tools.map((t) => [t.name, t]))
 
-export const areas: Area[] = [
-  {
-    name: 'Backend',
-    role: '[Backend Engineer]',
-    tools: [
-      tool('Go', 'Go', [1, 1, 0, 0]),
-      tool('Py', 'Python', [1, 1, 1, 1]),
-      tool('Pg', 'PostgreSQL', [1, 0, 1, 1]),
-      tool('[ ]', '[Tool]', [0, 1, 1, 0]),
-    ],
-  },
-  {
-    name: 'AI',
-    role: '[AI Engineer]',
-    tools: [
-      tool('Py', 'Python', [1, 1, 0, 0]),
-      tool('[ ]', '[Tool]', [1, 0, 0, 0]),
-      tool('[ ]', '[Tool]', [1, 1, 0, 0]),
-      tool('[ ]', '[Tool]', [0, 1, 0, 0]),
-    ],
-  },
-  {
-    name: 'Platform & Infra',
-    role: '[Platform / Infra]',
-    tools: [
-      tool('K8s', 'Kubernetes', [1, 1, 1, 0]),
-      tool('Dk', 'Docker', [1, 1, 1, 1]),
-      tool('Tf', 'Terraform', [1, 0, 1, 0]),
-      tool('[ ]', '[Tool]', [0, 0, 1, 1]),
-    ],
-  },
-]
+function tool(name: string): Tool {
+  const t = toolsByName.get(name)
+  if (!t) {
+    throw new Error(
+      `content/experience.ts lists "${name}", which no job's stack in backend/data/record/jobs.yaml has. ` +
+        `Known tools: ${[...toolsByName.keys()].join(', ')}`,
+    )
+  }
+  return {
+    mark: markFor(name),
+    name,
+    years: shortDuration(t.months),
+    months: t.months,
+    usedAt: record.jobs.map((j) => t.job_ids.includes(j.id)),
+  }
+}
 
-/** The strip of eight on the Roles & stack card. */
-export const topTools = [
-  { mark: 'K8s', name: 'Kubernetes' },
-  { mark: 'Go', name: 'Go' },
-  { mark: 'Py', name: 'Python' },
-  { mark: 'Dk', name: 'Docker' },
-  { mark: 'Tf', name: 'Terraform' },
-  { mark: 'Pg', name: 'PostgreSQL' },
-  { mark: '[ ]', name: '[Tool]' },
-  { mark: '[ ]', name: '[Tool]' },
-]
+export const areas: Area[] = areaConfig.map((a) => ({ ...a, tools: a.tools.map(tool) }))
+
+/** The strip of eight on the Roles & stack card: the most used tools across the areas. */
+export const topTools = areas
+  .flatMap((a) => a.tools)
+  .filter((t, i, all) => all.findIndex((u) => u.name === t.name) === i)
+  .sort((a, b) => b.months - a.months)
+  .slice(0, 8)

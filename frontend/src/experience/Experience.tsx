@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, useLocation, useNavigate, type MetaFunction } from 'react-router'
 import type { RouteHandle } from '../components/Layout.tsx'
 import { ArrowRight, Award, Degree, Expand } from '../components/icons.tsx'
-import { areas, certs, current, degrees, jobs, topTools, totals } from '../content/experience.ts'
+import { areas, certs, current, degrees, initials, jobs, topTools, totals } from '../content/experience.ts'
 import { pageMeta } from '../meta.ts'
 import { DownloadCv, ExperienceDialog } from './ExperienceDialog.tsx'
 import { isPanel, type Panel } from './panels.ts'
@@ -112,29 +112,33 @@ function Experience() {
             <div className="xp-bento-row">
               <Widget panel="current" label="CURRENT COMPANY" title="Current company" className="xp-current-card">
                 <div className="xp-job-id">
-                  <span className="xp-logo">[logo]</span>
+                  <span className="xp-logo" aria-hidden="true">
+                    {initials(current.company)}
+                  </span>
                   <div className="xp-min">
                     <div className="xp-card-company">{current.company}</div>
                     <div className="muted">{current.role}</div>
                   </div>
                 </div>
                 <div className="xp-current-foot">
-                  <span className="muted">{current.oneLiner}</span>
+                  <span className="muted">{current.location}</span>
                   <span className="badge badge-green">{current.since}</span>
                 </div>
               </Widget>
 
               <Widget panel="credentials" label="DEGREES & CERTS" title="Degrees and certifications" className="xp-certs-card">
                 <div className="xp-cred-list">
-                  <div className="xp-cred-line">
-                    <Degree size={22} />
-                    <div className="xp-min">
-                      <strong>{degrees[0].name}</strong>
-                      <span>
-                        {degrees[0].school} · [year]
-                      </span>
+                  {degrees.slice(0, certs.length ? 1 : 2).map((d, i) => (
+                    <div className="xp-cred-line" key={i}>
+                      <Degree size={22} />
+                      <div className="xp-min">
+                        <strong>{d.name}</strong>
+                        <span>
+                          {d.school} · {d.year}
+                        </span>
+                      </div>
                     </div>
-                  </div>
+                  ))}
                   {certs.slice(0, 2).map((c, i) => (
                     <div className="xp-cred-line" key={i}>
                       <Award size={22} />

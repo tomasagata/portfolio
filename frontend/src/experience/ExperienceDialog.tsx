@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import { Award, Close, Degree, Download } from '../components/icons.tsx'
-import { areas, certs, current, degrees, jobs, totals } from '../content/experience.ts'
-import { sharePath } from '../content/fit.ts'
+import { areas, certs, current, degrees, initials, jobs, totals } from '../content/experience.ts'
+import { site } from '../site.ts'
 import { type Panel } from './panels.ts'
 import './ExperienceDialog.css'
-
 
 const titles: Record<Panel, [eyebrow: string, title: string]> = {
   years: ['EXPERIENCE', 'Years & companies'],
@@ -18,10 +16,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 export function DownloadCv({ className = '' }: { className?: string }) {
   return (
-    <Link className={`btn btn-secondary download-cv ${className}`} to={`${sharePath()}?view=pdf`}>
+    <a className={`btn btn-secondary download-cv ${className}`} href={site.cvUrl} download>
       <Download />
       Download CV (PDF)
-    </Link>
+    </a>
   )
 }
 
@@ -78,7 +76,9 @@ function YearsPanel() {
           <article className="xp-job" key={i}>
             <div className="xp-job-head">
               <div className="xp-job-id">
-                <span className="xp-logo xp-logo-lg">[logo]</span>
+                <span className="xp-logo xp-logo-lg" aria-hidden="true">
+                  {initials(j.company)}
+                </span>
                 <div>
                   <h3>{j.company}</h3>
                   <div className="xp-job-role">{j.role}</div>
@@ -93,12 +93,14 @@ function YearsPanel() {
                 </span>
               </div>
             </div>
-            <p className="xp-job-summary">{j.summary}</p>
+            {j.about && <p className="xp-job-summary">{j.about}</p>}
             <div className="xp-job-cols">
-              <div>
-                <h4 className="xp-label">WHAT I DID</h4>
-                <p className="muted">{j.whatIDid}</p>
-              </div>
+              {j.summary && (
+                <div>
+                  <h4 className="xp-label">WHAT I DID</h4>
+                  <p className="muted">{j.summary}</p>
+                </div>
+              )}
               <div>
                 <h4 className="xp-label">RESULTS</h4>
                 <ul>
@@ -153,7 +155,9 @@ function CurrentPanel({ onTimeline }: { onTimeline: () => void }) {
     <div className="xp-split">
       <div className="xp-split-left xp-current-about">
         <div className="xp-job-id">
-          <span className="xp-logo xp-logo-xl">[logo]</span>
+          <span className="xp-logo xp-logo-xl" aria-hidden="true">
+            {initials(current.company)}
+          </span>
           <div>
             <div className="xp-current-company">{current.company}</div>
             <div className="xp-current-role">{current.role}</div>
@@ -162,7 +166,7 @@ function CurrentPanel({ onTimeline }: { onTimeline: () => void }) {
         <span className="badge badge-green xp-since">
           {current.since} · {current.tenure}
         </span>
-        <p className="xp-current-text">{current.about}</p>
+        {current.about && <p className="xp-current-text">{current.about}</p>}
         <div className="xp-facts">
           {current.facts.map((f) => (
             <div className="xp-fact" key={f.k}>
@@ -175,15 +179,23 @@ function CurrentPanel({ onTimeline }: { onTimeline: () => void }) {
       <div className="xp-split-right xp-current-now">
         <section>
           <h3 className="xp-label">WHAT I'M WORKING ON</h3>
-          {current.now.map((w, i) => (
-            <div className="xp-now" key={i}>
-              <div>
-                <strong>{w.title}</strong>
-                <span className="muted">{w.body}</span>
-              </div>
-              <span className="xp-status">{w.status}</span>
-            </div>
-          ))}
+          {current.now.length > 0
+            ? current.now.map((w, i) => (
+                <div className="xp-now" key={i}>
+                  <div>
+                    <strong>{w.title}</strong>
+                    <span className="muted">{w.body}</span>
+                  </div>
+                  <span className="xp-status">{w.status}</span>
+                </div>
+              ))
+            : current.results.slice(0, 4).map((r, i) => (
+                <div className="xp-now" key={i}>
+                  <div>
+                    <span className="muted">{r}</span>
+                  </div>
+                </div>
+              ))}
         </section>
         <section>
           <h3 className="xp-label">STACK HERE</h3>
@@ -223,7 +235,7 @@ function CredentialsPanel() {
                 <span className="mono muted">{d.years}</span>
               </div>
               <span className="muted">{d.school}</span>
-              <span className="xp-cred-focus">{d.focus}</span>
+              {d.focus && <span className="xp-cred-focus">{d.focus}</span>}
             </div>
           </div>
         ))}
@@ -232,6 +244,7 @@ function CredentialsPanel() {
         <h3 className="xp-label" id="xp-certs">
           CERTIFICATIONS
         </h3>
+        {certs.length === 0 && <p className="muted">None listed yet.</p>}
         {certs.map((c, i) => (
           <div className="xp-cred" key={i}>
             <span className="xp-cred-icon">
@@ -240,14 +253,16 @@ function CredentialsPanel() {
             <div className="xp-cred-body">
               <div className="xp-cred-head">
                 <strong>{c.name}</strong>
-                <a className="text-link" href={c.verifyUrl} target="_blank" rel="noopener">
-                  Verify ↗<span className="sr-only"> (opens in a new tab)</span>
-                </a>
+                {c.verifyUrl && (
+                  <a className="text-link" href={c.verifyUrl} target="_blank" rel="noopener">
+                    Verify ↗<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                )}
               </div>
               <span className="muted">
-                {c.issuer} · issued {c.year} · {c.expires}
+                {[c.issuer, `issued ${c.year}`, c.expires].filter(Boolean).join(' · ')}
               </span>
-              <span className="mono muted xp-cred-id">ID {c.id}</span>
+              {c.id && <span className="mono muted xp-cred-id">ID {c.id}</span>}
             </div>
           </div>
         ))}

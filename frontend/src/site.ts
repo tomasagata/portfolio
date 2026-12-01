@@ -1,19 +1,31 @@
 // Single place to edit the site's identity, navigation and footer links.
-// Page copy lives in src/content/. Text in [brackets] is a placeholder to fill in.
+// Name, contact details, tagline and intro come from the career record (backend/data/record/);
+// page copy lives in src/content/.
+
+import { record, yearsLabel } from './content/record.ts'
+
+const { profile } = record
+const latest = record.jobs.find((j) => j.current) ?? record.jobs[0]
+const article = /^[aeiou]/i.test(profile.headline) ? 'an' : 'a'
 
 export const site = {
-  name: 'Tomas Agata',
+  name: profile.name,
   wordmark: 'tomas.agata',
-  tagline: 'Engineer. Builder. Shipping things that work.',
+  tagline: profile.tagline,
   intro:
-    "I'm a [backend / infra / AI] engineer with [N] years shipping production systems, most recently at [Company]. I like owning work end to end, from the data model to the deploy. Based in [City].",
-  description: 'Portfolio of Tomas Agata: experience, achievements and live projects.',
+    `I'm ${article} ${profile.headline.toLowerCase()} with ${yearsLabel(record.totals.months)} years of ` +
+    `professional experience, ${latest.current ? 'currently' : 'most recently'} ${latest.role} at ` +
+    `${latest.company}. I like owning work end to end, from the data model to the deploy. ` +
+    `Based in ${profile.city}.`,
+  description: `Portfolio of ${profile.name}: experience, achievements and live projects.`,
   url: 'https://tomasagata.dev',
-  email: 'tomas@tomasagata.dev',
+  email: profile.email,
   appsUrl: 'https://apps.tomasagata.dev',
   appsLabel: 'Live apps',
   githubUrl: 'https://github.com/tomasagata',
-  linkedinUrl: 'https://www.linkedin.com/in/tomasagata/',
+  linkedinUrl: `https://www.${profile.linkedin.replace(/^(https?:\/\/)?(www\.)?/, '').replace(/\/?$/, '/')}`,
+  /** Rendered from the record at build time (cv/cv.typ). */
+  cvUrl: '/cv.pdf',
   replyTime: 'I usually reply within one business day.',
 }
 
@@ -37,6 +49,7 @@ const pages: FooterLink[] = [
 
 const elsewhere: FooterLink[] = [
   { label: site.appsLabel, href: site.appsUrl, external: true },
+  { label: 'CV (PDF)', href: site.cvUrl, external: true },
   { label: 'GitHub', href: site.githubUrl, external: true },
   { label: 'LinkedIn', href: site.linkedinUrl, external: true },
 ]
