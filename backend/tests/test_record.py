@@ -1,0 +1,40 @@
+"""Sanity checks on the career record. Evidence ids must be unique, or a citation in a fit
+report could point at the wrong bullet."""
+
+from collections import Counter
+from pathlib import Path
+
+import yaml
+
+RECORD = Path(__file__).parent.parent / "data" / "record"
+
+
+def load(name: str):
+    return yaml.safe_load((RECORD / name).read_text())
+
+
+def all_ids() -> list[str]:
+    profile, jobs, apps = load("profile.yaml"), load("jobs.yaml"), load("apps.yaml")
+    ids = [e["id"] for e in profile["education"]] + [s["id"] for s in profile["skills"]]
+    for job in jobs:
+        ids.append(job["id"])
+        ids += [r["id"] for r in job["results"]]
+    ids += [a["id"] for a in apps]
+    return ids
+
+
+def test_ids_are_unique():
+    dupes = [i for i, n in Counter(all_ids()).items() if n > 1]
+    assert not dupes
+
+
+def test_dates_are_year_month_strings():
+    for job in load("jobs.yaml"):
+        assert isinstance(job["start"], str) and len(job["start"]) == 7
+        assert job["end"] is None or (isinstance(job["end"], str) and len(job["end"]) == 7)
+
+
+def test_app_results_exist():
+    known = set(all_ids())
+    for app in load("apps.yaml"):
+        assert set(app.get("related_results", [])) <= known

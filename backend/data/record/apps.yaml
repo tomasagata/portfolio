@@ -1,0 +1,13 @@
+# Live apps that show a skill in action (the "Apps that show this role's skills" section of the
+# fit report). Empty until there are apps to list. One entry looks like:
+#
+# - id: app-loom-demo
+#   name: Loom demo
+#   url: https://apps.tomasagata.dev/loom
+#   shows: [Kubernetes, eBPF, Go]
+#   description: >-
+#     What it does and how it's built, in two or three sentences. This text is what gets embedded,
+#     so name the skills a recruiter would search for.
+#   related_results: [uva-loom, uva-go-ebpf-rewrite]   # job result ids it backs up
+
+[]

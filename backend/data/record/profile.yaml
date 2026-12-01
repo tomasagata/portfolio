@@ -1,0 +1,60 @@
+# Who I am, education and skills. Contact fields are shown on the resume but never embedded,
+# so the chat can't be asked to read them out.
+
+name: Tomas Agata
+headline: Software Engineer
+city: Buenos Aires, Argentina
+email: tomas@tomasagata.dev
+linkedin: linkedin.com/in/tomasagata
+
+summary: >-
+  Software Engineer with 5+ years building software. Currently leading development of Loom: an
+  open-source project that brings real-time VNF workloads to Kubernetes, allowing seamless
+  deployment and hardware acceleration. Previously worked at Huawei helping customers migrate and
+  scale their infrastructure in the cloud, closing $360K ARR in contracts.
+
+education:
+  - id: edu-uva-msc
+    degree: Master's degree, Security and Network Engineering
+    school: University of Amsterdam
+    location: Amsterdam, Netherlands
+    start: 2024-09
+    end: 2025-08
+  - id: edu-uca-eng
+    degree: Engineer's Degree, Computer Engineering
+    school: Universidad Católica Argentina
+    location: Buenos Aires, Argentina
+    start: 2019-03
+    end: 2024-07
+
+skills:
+  - id: skills-languages
+    label: Languages
+    items: [Go, Python, C, JavaScript, TypeScript, SQL, Java]
+  - id: skills-cloud-infra
+    label: Cloud & Infra
+    items:
+      - Kubernetes
+      - Docker
+      - Helm
+      - AWS (EKS)
+      - Huawei Cloud
+      - Terraform
+      - Ansible
+      - Linux
+      - CI/CD (GitHub Actions, GitLab CI, Jenkins)
+  - id: skills-ai-tooling
+    label: AI tooling
+    items: [Claude Code (daily, AI-assisted development)]
+  - id: skills-observability
+    label: Observability
+    items: [Prometheus, Grafana]
+  - id: skills-networking
+    label: Networking & Systems
+    items: [eBPF, VNF workloads, low-level networking, distributed systems]
+  - id: skills-data-backend
+    label: Data & Backend
+    items: [PostgreSQL, FastAPI, event-driven architecture, microservices]
+  - id: skills-other
+    label: Other
+    items: [ML/AI, React (familiar)]
