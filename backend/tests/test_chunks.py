@@ -39,6 +39,16 @@ def test_result_chunks_carry_their_context():
     assert chunk.metadata["job_id"] == "uva"
 
 
+def test_result_chunks_end_with_the_tools_they_used():
+    docs = {d.id: d for d in to_documents(load_record())}
+    assert docs["uva-telemetry"].page_content.endswith(
+        "with Prometheus and Grafana. Tools used: Prometheus, Grafana."
+    )
+    # A trailing period in the YAML doesn't double up.
+    assert docs["uva-team-lead"].page_content.endswith("for Loom. Tools used: Python, Go.")
+    assert "Tools used" not in docs["uva-delivery"].page_content
+
+
 def test_contact_details_are_never_embedded():
     profile = load_record().profile
     for doc in to_documents(load_record()):

@@ -12,7 +12,7 @@ from typing import Annotated
 
 import yaml
 from langchain_core.documents import Document
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, StringConstraints, model_validator
 
 RECORD_DIR = Path(__file__).resolve().parents[3] / "data" / "record"
 
@@ -20,6 +20,9 @@ RECORD_DIR = Path(__file__).resolve().parents[3] / "data" / "record"
 class Result(BaseModel):
     id: str
     text: str
+    # The tools this result involved, each one from the job's stack. They're written into the
+    # result's chunk, so the fit grader can cite this result (not just the job) for a tool.
+    skills: list[str] = []
 
 
 YearMonth = Annotated[str, StringConstraints(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")]
@@ -51,6 +54,19 @@ class Job(BaseModel):
     reports_to: str | None = None
     scope: str | None = None
     projects: list[Project] = []
+
+    @model_validator(mode="after")
+    def results_use_stack_tools(self) -> Job:
+        """The stack stays the one list of tools per job (experience per technology counts it),
+        so a result can only name tools that are in it."""
+        for r in self.results:
+            unknown = [s for s in r.skills if s not in self.stack]
+            if unknown:
+                raise ValueError(
+                    f"Result {r.id!r} lists {', '.join(unknown)}, which is not in the stack of "
+                    f"job {self.id!r}. Stack: {', '.join(self.stack)}"
+                )
+        return self
 
 
 class Education(BaseModel):
@@ -184,6 +200,13 @@ def experience_summary(record: Record, today: date) -> str:
     return text
 
 
+def result_text(where: str, result: Result) -> str:
+    """A result's chunk: where it happened, what was done, and the tools it used."""
+    if not result.skills:
+        return f"{where}: {result.text}"
+    return f"{where}: {result.text.rstrip('.')}. Tools used: {', '.join(result.skills)}."
+
+
 def to_documents(record: Record, today: date | None = None) -> list[Document]:
     """Turn the record into chunks. Contact details (email, LinkedIn) are left out on purpose:
     anything embedded can be retrieved and repeated by the chat."""
@@ -223,11 +246,13 @@ def to_documents(record: Record, today: date | None = None) -> list[Document]:
         if job.summary:
             overview += f" What I did: {job.summary}"
         overview += f" Tools used: {', '.join(job.stack)}."
-        docs.append(Document(id=job.id, page_content=overview, metadata={"kind": "job", **job_meta}))
+        docs.append(
+            Document(id=job.id, page_content=overview, metadata={"kind": "job", **job_meta})
+        )
         docs += [
             Document(
                 id=r.id,
-                page_content=f"{where}: {r.text}",
+                page_content=result_text(where, r),
                 metadata={"kind": "result", **job_meta},
             )
             for r in job.results

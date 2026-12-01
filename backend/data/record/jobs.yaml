@@ -2,6 +2,9 @@
 # evidence, so change an id only if you also want old reports to stop pointing at it.
 # Dates are YYYY-MM; `end: null` means current.
 #
+# Each result can list `skills`: the tools it used, each one from the job's `stack`. They're
+# embedded with the result, so the fit report can cite it for those tools.
+#
 # Optional fields, shown on the site's experience page when present:
 #   about: what the company does, in one or two lines (embedded)
 #   summary: what you did there, in two or three sentences (embedded)
@@ -18,10 +21,12 @@
     GitLab CI, AWS EKS, Terraform, Ansible, Claude Code]
   results:
     - id: uva-loom
+      skills: [Kubernetes]
       text: >-
         Leading development of Loom: an open-source project that brings VNF workloads natively to
         Kubernetes, allowing seamless scaling, deployment and hardware offloading
     - id: uva-team-lead
+      skills: [Python, Go]
       text: >-
         Leading a 3-engineer team to design and develop a Python- and Go-based cloud-native
         event-driven architecture for Loom.
@@ -31,26 +36,31 @@
         deadlines, shipping 16 releases including 4 business-critical deliverables for
         go-to-market
     - id: uva-go-ebpf-rewrite
+      skills: [Go, C, eBPF, Python, Kubernetes, Docker]
       text: >-
         Rewrote the platform from a Python script carrying significant technical debt into a
         cloud-native microservice architecture in Go with a custom C/eBPF plugin for low-level
         networking, cutting RTT from 100ms to 0.1ms and deployment time from 35s to 1.5s
     - id: uva-telemetry
+      skills: [Prometheus, Grafana]
       text: >-
         Designed a real-time telemetry layer that lets developer-deployed network functions expose
         data-plane metrics (queue length, inter-packet gap, drop rate, throughput) and raw counters
         that operators turn into delay, RTT and jitter, integrated with Prometheus and Grafana
     - id: uva-cicd-split
+      skills: [GitHub Actions, GitLab CI]
       text: >-
         Built CI/CD with GitHub Actions and GitLab CI across a split codebase: public plugins and
         projects on GitHub, and partner-owned private code on GitLab under partnership compliance
         rules
     - id: uva-pipelines
+      skills: [Docker, Helm, GitHub Actions, GitLab CI]
       text: >-
         Designed feature-branch pipelines running unit and integration tests with coverage gates,
         and release pipelines that build and tag Docker images, package Helm charts and publish
         them as versioned artifacts
     - id: uva-ai-workflow
+      skills: [Claude Code]
       text: >-
         Made LLMs (Claude Code) part of the team's daily workflow and set review standards for
         AI-generated code, keeping test and coverage gates in place while shipping 16 releases
@@ -60,6 +70,7 @@
         Supercomputing 2026 (SC26), and a demo for partner teams of Future Network Services, the
         Dutch national 6G research program, at FNS PL2 Days
     - id: uva-eks-e2e
+      skills: [AWS EKS, Terraform, Ansible]
       text: Provisioned and ran end-to-end tests in AWS EKS cluster with Terraform and Ansible
     - id: uva-ericsson
       text: Working with partner Ericsson on go-to-market efforts
@@ -73,15 +84,18 @@
   stack: [Huawei Cloud, Terraform, Ansible]
   results:
     - id: huawei-cloud-expert
+      skills: [Huawei Cloud, Terraform, Ansible]
       text: >-
         Worked as technical expert to help customers design, migrate, optimize costs, and automate
         infrastructure deployments for Huawei's cloud platform
     - id: huawei-migration
+      skills: [Terraform, Ansible, Huawei Cloud]
       text: >-
         Migrated part of a client's on-premise infrastructure to the cloud: inventoried all
         microservices, configurations and databases, then migrated them component-by-component
         using Terraform and Ansible
     - id: huawei-ai-cost-poc
+      skills: [Huawei Cloud]
       text: >-
         Built a proof-of-concept that halved a customer's AI infrastructure costs on Huawei Cloud,
         which the sales team cited as a key technical differentiator in closing a $360K ARR
@@ -96,15 +110,18 @@
   stack: [Python, FastAPI, PostgreSQL, Telegram]
   results:
     - id: efege-monitoring
+      skills: [Python, FastAPI, PostgreSQL, Telegram]
       text: >-
         Built and operated a platform (Python/FastAPI, PostgreSQL, Telegram alerts) for remote
         monitoring of Windows/Linux machines
     - id: efege-gpu-controller
+      skills: [Python]
       text: >-
         Built a closed-loop GPU controller using temperature/hashrate forecasts and outlier
         detection to auto-tune memory frequency, preventing thermal throttling and maximizing
         performance.
     - id: efege-uptime
+      skills: [Telegram, Python, PostgreSQL]
       text: >-
         Kept worker uptime above 99%, and cut the mean time to detect hardware problems from hours
         to seconds

@@ -8,7 +8,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from backend.record.loader import Job, load_record
+from backend.record.loader import Job, Result, load_record
 
 RECORD = Path(__file__).parent.parent / "data" / "record"
 
@@ -53,3 +53,17 @@ def test_record_matches_the_schema():
 def test_malformed_dates_are_rejected(start):
     with pytest.raises(ValidationError):
         Job(id="j", company="C", role="R", location="", start=start, end=None, stack=[], results=[])
+
+
+def test_result_skills_must_be_in_the_job_stack():
+    with pytest.raises(ValidationError, match="'r' lists Rust"):
+        Job(
+            id="j",
+            company="C",
+            role="R",
+            location="",
+            start="2025-03",
+            end=None,
+            stack=["Go"],
+            results=[Result(id="r", text="t", skills=["Go", "Rust"])],
+        )
