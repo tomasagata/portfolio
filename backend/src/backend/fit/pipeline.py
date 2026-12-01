@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 from langchain_core.documents import Document
 
+from backend.config import get_settings
 from backend.fit.prompts import EXTRACT, GRADE
 from backend.fit.schemas import (
     Evidence,
@@ -30,7 +31,6 @@ from backend.llm import structured_model
 from backend.rag.retrieve import Hit, search_many
 from backend.record.loader import Record, format_dates, load_record, to_documents
 
-EVIDENCE_PER_REQUIREMENT = 4
 MAX_JOB_DESCRIPTION_CHARS = 20_000
 
 
@@ -194,7 +194,7 @@ def run_fit_check(job_description: str) -> FitCheckRun:
     record_docs = to_documents(record)
 
     posting = extract(job_description)
-    hits = search_many([r.text for r in posting.requirements], k=EVIDENCE_PER_REQUIREMENT)
+    hits = search_many([r.text for r in posting.requirements], k=get_settings().evidence_k)
     pool = build_pool(record_docs, hits)
     assessment = grade(posting, pool)
     report = build_report(record, record_docs, posting, assessment, pool)

@@ -1,6 +1,7 @@
 """Settings read from environment variables or backend/.env."""
 
 from functools import cache
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -22,6 +23,14 @@ class Settings(BaseSettings):
     embed_model: str = "gemini-embedding-001"
     # 768 instead of the default 3072: pgvector's HNSW index supports at most 2000 dimensions.
     embed_dim: int = 768
+
+    # How evidence is picked for each requirement. "similarity" takes the k closest chunks;
+    # "mmr" (maximal marginal relevance) takes close chunks that also differ from each other.
+    retrieval_mode: Literal["similarity", "mmr"] = "similarity"
+    # Chunks retrieved per requirement.
+    evidence_k: int = 6
+    # MMR trade-off: 1.0 is pure relevance (same as similarity), 0.0 is pure diversity.
+    mmr_lambda: float = 0.5
 
     # Stay under the free tier's requests-per-minute limit.
     llm_requests_per_minute: int = 10

@@ -1,0 +1,44 @@
+# What a fair fit check should say for each job description. These are judgment calls: edit
+# them when you disagree. Each expectation finds the extracted requirement whose text matches
+# `about` (a case-insensitive regex), then checks:
+#   status        the grade must be one of these
+#   evidence_any  at least one of these ids should be shown to the grader, and cited
+# `max_matched` caps how many requirements may be matched (catches overclaiming on poor fits).
+
+- jd: jds/canals-backend.md
+  expect:
+    - about: senior
+      status: [matched, adjacent]
+    - about: scal|performance
+      status: [matched]
+      evidence_any: [uva-go-ebpf-rewrite]
+    - about: own|planning
+      status: [matched]
+      evidence_any: [uva-delivery]
+    - about: customer|product team
+      status: [matched, adjacent]
+      evidence_any: [huawei-cloud-expert, huawei-migration, huawei-ai-cost-poc]
+    - about: review|unblock|guide
+      status: [matched]
+      evidence_any: [uva-delivery, uva-team-lead]
+    - about: startup|small team
+      status: [matched, adjacent]
+      evidence_any: [uva-team-lead]
+
+- jd: jds/creative-chaos-windows.md
+  max_matched: 0
+  expect:
+    - about: windows (systems|endpoint)|5\+ years
+      status: [gap, adjacent]
+    - about: driver|kernel
+      status: [gap]
+    - about: intune
+      status: [gap]
+    - about: certificate|pki
+      status: [gap]
+    - about: powershell|ci/cd|pipeline
+      status: [adjacent]
+      evidence_any: [uva-pipelines, uva-cicd-split]
+    - about: customer|deployment guide|IT team|communicat
+      status: [adjacent]
+      evidence_any: [huawei-cloud-expert, huawei-migration]

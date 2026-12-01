@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from langchain_core.documents import Document
 
+from backend.config import get_settings
 from backend.llm import embed_queries
 from backend.rag.store import get_store
 
@@ -32,12 +33,20 @@ def search(
 
 
 def search_many(queries: list[str], k: int = 4) -> list[list[Hit]]:
-    """Top-k chunks for each query, embedding all queries in a single request."""
+    """Top-k chunks for each query, embedding all queries in a single request.
+
+    With retrieval_mode="mmr", each query first fetches 20 candidates, then picks k of them one
+    at a time, scoring each by relevance to the query minus similarity to the chunks already
+    picked. Near-duplicates (two bullets about the same CI/CD work) stop crowding out evidence
+    from other jobs."""
+    settings = get_settings()
     store = get_store()
-    return [
-        [
-            Hit(doc, 1 - distance)
-            for doc, distance in store.similarity_search_with_score_by_vector(v, k=k)
-        ]
-        for v in embed_queries(queries)
-    ]
+
+    def one(vector: list[float]) -> list[tuple[Document, float]]:
+        if settings.retrieval_mode == "mmr":
+            return store.max_marginal_relevance_search_with_score_by_vector(
+                vector, k=k, fetch_k=20, lambda_mult=settings.mmr_lambda
+            )
+        return store.similarity_search_with_score_by_vector(vector, k=k)
+
+    return [[Hit(doc, 1 - distance) for doc, distance in one(v)] for v in embed_queries(queries)]
