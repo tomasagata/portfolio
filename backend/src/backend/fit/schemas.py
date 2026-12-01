@@ -61,7 +61,9 @@ class RequirementResult(BaseModel):
 class ResumeRole(BaseModel):
     title: str
     company: str
-    dates: str
+    start: str  # YYYY-MM
+    end: str | None  # YYYY-MM, or None for a current role
+    duration: str  # "1 year 9 months", as of when the report was made
     bullets: list[str]
 
 
@@ -71,11 +73,30 @@ class ResumeApp(BaseModel):
     shows: list[str]
 
 
+class ResumeSkillGroup(BaseModel):
+    label: str
+    items: list[str]
+
+
+class ResumeEducation(BaseModel):
+    degree: str
+    school: str
+    start: str
+    end: str
+
+
 class TailoredResume(BaseModel):
+    """Everything the share page and PDF show, frozen with the report."""
+
     headline: str
+    city: str
     summary: str
     relevant: list[ResumeRole]
     earlier: list[ResumeRole]
+    skills: list[str]  # tools from the relevant roles, most relevant role first
+    skill_groups: list[ResumeSkillGroup]
+    education: list[ResumeEducation]
+    languages: list[str]
     apps: list[ResumeApp]
 
 

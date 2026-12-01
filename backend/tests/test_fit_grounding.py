@@ -94,3 +94,5 @@ def test_resume_only_uses_cited_bullets():
     [uva] = report.resume.relevant
     assert uva.bullets == [next(r.text for r in RECORD.jobs[0].results if r.id == "uva-team-lead")]
     assert {r.company for r in report.resume.earlier} == {"Huawei", RECORD.jobs[2].company}
+    assert report.resume.skills[:2] == ["Go", "Python"]  # the UvA stack, in record order
+    assert report.resume.languages == ["Spanish (native)", "English (C2)"]

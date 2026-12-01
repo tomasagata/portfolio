@@ -29,7 +29,16 @@ REPORT = FitReport(
         RequirementResult(req="Go", priority="must", status="matched", detail="d", evidence=[])
     ],
     resume=TailoredResume(
-        headline="Software Engineer", summary="s", relevant=[], earlier=[], apps=[]
+        headline="Software Engineer",
+        city="Buenos Aires",
+        summary="s",
+        relevant=[],
+        earlier=[],
+        skills=[],
+        skill_groups=[],
+        education=[],
+        languages=[],
+        apps=[],
     ),
 )
 

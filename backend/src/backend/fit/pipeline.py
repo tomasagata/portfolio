@@ -12,6 +12,7 @@ has to be checked against the record, not trusted.
 
 import re
 from dataclasses import dataclass
+from datetime import date
 
 from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.documents import Document
@@ -25,12 +26,20 @@ from backend.fit.schemas import (
     JobPosting,
     RequirementResult,
     ResumeApp,
+    ResumeEducation,
     ResumeRole,
+    ResumeSkillGroup,
     TailoredResume,
 )
 from backend.llm import structured_model
 from backend.rag.retrieve import Hit, search_many
-from backend.record.loader import Record, format_dates, load_record, to_documents
+from backend.record.loader import (
+    Record,
+    format_months,
+    job_months,
+    load_record,
+    to_documents,
+)
 
 MAX_JOB_DESCRIPTION_CHARS = 20_000
 
@@ -139,28 +148,49 @@ def unsupported_numbers(text: str, source: str) -> list[str]:
 # --- 5. build -----------------------------------------------------------------------------
 
 
-def build_resume(record: Record, cited: set[str], summary: str) -> TailoredResume:
+MAX_RESUME_SKILLS = 12
+
+
+def build_resume(
+    record: Record, cited: set[str], summary: str, today: date | None = None
+) -> TailoredResume:
+    today = today or date.today()
     relevant, earlier = [], []
+    skills: list[str] = []
     for job in record.jobs:
         bullets = [r.text for r in job.results if r.id in cited]
         role = ResumeRole(
             title=job.role,
             company=job.company,
-            dates=format_dates(job.start, job.end),
+            start=job.start,
+            end=job.end,
+            duration=format_months(len(job_months(job, today))),
             bullets=bullets,
         )
-        (relevant if bullets or job.id in cited else earlier).append(role)
-    apps = [
-        ResumeApp(name=a.name, url=a.url, shows=a.shows)
-        for a in record.apps
-        if a.id in cited or cited & set(a.related_results)
-    ]
+        if bullets or job.id in cited:
+            relevant.append(role)
+            skills += [tool for tool in job.stack if tool not in skills]
+        else:
+            earlier.append(role)
+    p = record.profile
     return TailoredResume(
-        headline=record.profile.headline,
+        headline=p.headline,
+        city=p.city,
         summary=summary,
         relevant=relevant,
         earlier=earlier,
-        apps=apps,
+        skills=skills[:MAX_RESUME_SKILLS],
+        skill_groups=[ResumeSkillGroup(label=g.label, items=g.items) for g in p.skills],
+        education=[
+            ResumeEducation(degree=e.degree, school=e.school, start=e.start, end=e.end)
+            for e in p.education
+        ],
+        languages=p.languages,
+        apps=[
+            ResumeApp(name=a.name, url=a.url, shows=a.shows)
+            for a in record.apps
+            if a.id in cited or cited & set(a.related_results)
+        ],
     )
 
 
