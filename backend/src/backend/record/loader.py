@@ -88,6 +88,8 @@ class Profile(BaseModel):
     city: str
     email: str
     linkedin: str
+    github: str | None = None
+    website: str | None = None
     languages: list[str]
     summary: str
     education: list[Education]

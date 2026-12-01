@@ -56,6 +56,8 @@ export type CareerRecord = {
     city: string
     email: string
     linkedin: string
+    github: string | null
+    website: string | null
     languages: string[]
     summary: string
   }

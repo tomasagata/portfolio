@@ -22,7 +22,7 @@ export const site = {
   email: profile.email,
   appsUrl: 'https://apps.tomasagata.dev',
   appsLabel: 'Live apps',
-  githubUrl: 'https://github.com/tomasagata',
+  githubUrl: `https://${profile.github ?? 'github.com/tomasagata'}`,
   linkedinUrl: `https://www.${profile.linkedin.replace(/^(https?:\/\/)?(www\.)?/, '').replace(/\/?$/, '/')}`,
   /** Rendered from the record at build time (cv/cv.typ). */
   cvUrl: '/cv.pdf',

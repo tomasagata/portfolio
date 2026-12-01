@@ -44,6 +44,7 @@ def test_contact_details_are_never_embedded():
     for doc in to_documents(load_record()):
         assert profile.email not in doc.page_content
         assert profile.linkedin not in doc.page_content
+        assert profile.github not in doc.page_content
 
 
 def test_hash_changes_with_the_embedding_model():
