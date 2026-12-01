@@ -11,6 +11,7 @@ has to be checked against the record, not trusted.
 """
 
 import re
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 
@@ -156,22 +157,32 @@ def build_resume(
 ) -> TailoredResume:
     today = today or date.today()
     relevant, earlier = [], []
-    skills: list[str] = []
+    # Tools of the cited results, counted per result; a job cited only by its overview adds
+    # its whole stack, since nothing narrower was cited.
+    tool_counts: Counter[str] = Counter()
+    overview_tools: list[str] = []
     for job in record.jobs:
-        bullets = [r.text for r in job.results if r.id in cited]
+        cited_results = [r for r in job.results if r.id in cited]
         role = ResumeRole(
             title=job.role,
             company=job.company,
             start=job.start,
             end=job.end,
             duration=format_months(len(job_months(job, today))),
-            bullets=bullets,
+            bullets=[r.text for r in cited_results],
         )
-        if bullets or job.id in cited:
+        if cited_results:
             relevant.append(role)
-            skills += [tool for tool in job.stack if tool not in skills]
+            for tool in job.stack:  # stack order breaks ties
+                tool_counts[tool] += sum(tool in r.skills for r in cited_results)
+        elif job.id in cited:
+            relevant.append(role)
+            overview_tools += job.stack
         else:
             earlier.append(role)
+    # sorted() is stable, so tools cited equally often keep record order.
+    skills = sorted((t for t, n in tool_counts.items() if n), key=lambda t: -tool_counts[t])
+    skills += [t for t in dict.fromkeys(overview_tools) if t not in skills]
     p = record.profile
     return TailoredResume(
         headline=p.headline,

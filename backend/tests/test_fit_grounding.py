@@ -94,5 +94,24 @@ def test_resume_only_uses_cited_bullets():
     [uva] = report.resume.relevant
     assert uva.bullets == [next(r.text for r in RECORD.jobs[0].results if r.id == "uva-team-lead")]
     assert {r.company for r in report.resume.earlier} == {"Huawei", RECORD.jobs[2].company}
-    assert report.resume.skills[:2] == ["Go", "Python"]  # the UvA stack, in record order
+    assert report.resume.skills == ["Go", "Python"]  # that result's tools, in stack order
     assert report.resume.languages == ["Spanish (native)", "English (C2)"]
+
+
+FULL_POOL = {d.id: d for d in DOCS}
+
+
+def cite(*ids: str) -> FitAssessment:
+    return assessment(Grade(requirement=1, status="matched", detail="d", evidence_ids=list(ids)))
+
+
+def test_resume_skills_put_the_most_cited_tools_first():
+    report = build_report(RECORD, DOCS, POSTING, cite("uva-pipelines", "uva-cicd-split"), FULL_POOL)
+    assert report.resume.skills == ["GitHub Actions", "GitLab CI", "Docker", "Helm"]
+
+
+def test_a_job_cited_only_by_its_overview_adds_its_whole_stack():
+    report = build_report(RECORD, DOCS, POSTING, cite("uva-telemetry", "huawei"), FULL_POOL)
+    assert report.resume.skills == ["Prometheus", "Grafana", "Huawei Cloud", "Terraform", "Ansible"]
+    huawei = next(r for r in report.resume.relevant if r.company == "Huawei")
+    assert huawei.bullets == []

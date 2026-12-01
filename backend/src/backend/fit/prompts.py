@@ -48,6 +48,9 @@ Rules:
   which part is missing. Alternatives ("AWS, GCP or Azure", "Jenkins or a similar tool") need
   only one.
 - Cite only ids from the evidence list. Never use knowledge about the candidate from elsewhere.
+- Results end with "Tools used:", the tools that result involved. When a requirement names a
+  tool, cite the results that used it, not only the role overview (which lists every tool of
+  the role). A tool counts as shown only together with the work the result describes.
 - For years of experience, use the durations already computed in the evidence (each role's
   duration, total experience, experience per technology). Do not compute durations from dates
   yourself. Falling short of a stated minimum, even by a few months, is adjacent at most.
