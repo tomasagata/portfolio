@@ -42,3 +42,50 @@
     - about: customer|deployment guide|IT team|communicat
       status: [adjacent]
       evidence_any: [huawei-cloud-expert, huawei-migration]
+
+- jd: jds/pavago-devops.md
+  expect:
+    - about: 3\+ years|devops.*(sre|infrastructure)
+      status: [matched, adjacent]
+    - about: ci/cd|pipeline
+      status: [matched]
+      evidence_any: [uva-pipelines, uva-cicd-split]
+    - about: kubernetes|docker|container
+      status: [matched]
+      evidence_any: [uva-loom, uva-pipelines, uva-eks-e2e]
+    - about: terraform|infrastructure.as.code|\biac\b
+      status: [matched]
+      evidence_any: [uva-eks-e2e, huawei-migration]
+    - about: monitor|observability|prometheus
+      # adjacent is right when the posting bundles on-call or incident response in with it
+      status: [matched, adjacent]
+      evidence_any: [uva-telemetry, efege-monitoring]
+    - about: soc ?2|hipaa|pci|gdpr|complian
+      status: [gap, adjacent]
+    - about: fintech|healthcare|saas
+      status: [gap]
+    - about: certif
+      status: [gap]
+    - about: serverless|lambda
+      status: [gap]
+
+- jd: jds/pyyne-go-backend.md
+  expect:
+    - about: 6\+ years
+      status: [adjacent]
+    - about: 2\+ years.*go|go.*2\+ years
+      status: [adjacent]
+      evidence_any: [uva-go-ebpf-rewrite, uva-team-lead]
+    - about: terraform
+      status: [matched]
+      evidence_any: [uva-eks-e2e, huawei-migration]
+    - about: english
+      status: [adjacent, gap]
+    - about: code review
+      status: [matched]
+      evidence_any: [uva-delivery]
+    - about: protobuf
+      status: [gap]
+    - about: jenkins
+      status: [matched]
+      evidence_any: [skills-cloud-infra, uva-pipelines, uva-cicd-split]

@@ -39,6 +39,10 @@ Grade every requirement exactly once:
 - "gap": nothing in the evidence supports it. Cite nothing. Detail: "Not in the record."
 
 Rules:
+- A requirement that combines several things ("PowerShell and CI/CD pipelines") is matched
+  only if the evidence shows every one of them. If it shows some, grade it adjacent and say
+  which part is missing. Alternatives ("AWS, GCP or Azure", "Jenkins or a similar tool") need
+  only one.
 - Cite only ids from the evidence list. Never use knowledge about the candidate from elsewhere.
 - Judge seniority and years from the dates given. Count internships as junior experience.
 - Detail is one sentence of at most 30 words. For matched and adjacent, say where it happened
