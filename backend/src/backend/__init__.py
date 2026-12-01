@@ -29,6 +29,33 @@ def search(query: str, k: int, kind: str | None) -> None:
         print(f"       {doc.page_content}\n")
 
 
+def fit(path: str, as_json: bool, verbose: bool) -> None:
+    import sys
+    from pathlib import Path
+
+    from backend.fit.pipeline import run_fit_check
+
+    text = sys.stdin.read() if path == "-" else Path(path).read_text()
+    run = run_fit_check(text)
+    report = run.report
+    if as_json:
+        print(report.model_dump_json(indent=2))
+        return
+
+    print(f"{report.role} at {report.company}\n{report.headline}  {report.counts}\n")
+    for i, (req, hits) in enumerate(zip(report.requirements, run.hits), 1):
+        print(f"{i}. {req.status.upper():8} [{req.priority}] {req.req}")
+        print(f"   {req.detail}")
+        print(f"   cites: {', '.join(e.id for e in req.evidence) or '-'}")
+        if verbose:
+            found = ", ".join(f"{h.document.id} {h.similarity:.2f}" for h in hits)
+            print(f"   retrieved: {found}")
+        print()
+    print(f"Resume summary: {report.resume.summary}")
+    for role in report.resume.relevant:
+        print(f"  {role.title}, {role.company}: {len(role.bullets)} bullets")
+
+
 def serve(reload: bool) -> None:
     import uvicorn
 
@@ -49,6 +76,10 @@ def main() -> None:
     search_cmd.add_argument(
         "--kind", choices=["profile", "job", "result", "skill", "education", "app"]
     )
+    fit_cmd = commands.add_parser("fit", help="run a fit check on a job description file")
+    fit_cmd.add_argument("path", help="text file with the job description, or - for stdin")
+    fit_cmd.add_argument("--json", action="store_true", help="print the API response")
+    fit_cmd.add_argument("--verbose", action="store_true", help="show what retrieval found")
     serve_cmd = commands.add_parser("serve", help="run the API on localhost:8000")
     serve_cmd.add_argument("--reload", action="store_true", help="restart on code changes")
 
@@ -60,5 +91,7 @@ def main() -> None:
             ingest(args.rebuild)
         case "search":
             search(args.query, args.k, args.kind)
+        case "fit":
+            fit(args.path, args.json, args.verbose)
         case "serve":
             serve(args.reload)

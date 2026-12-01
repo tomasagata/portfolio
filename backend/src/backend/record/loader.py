@@ -83,7 +83,7 @@ def load_record(directory: Path = RECORD_DIR) -> Record:
     )
 
 
-def _dates(start: str, end: str | None) -> str:
+def format_dates(start: str, end: str | None) -> str:
     return f"{start} to {end or 'present'}"
 
 
@@ -100,7 +100,7 @@ def to_documents(record: Record) -> list[Document]:
     ]
 
     for job in record.jobs:
-        where = f"{job.role} at {job.company} ({_dates(job.start, job.end)})"
+        where = f"{job.role} at {job.company} ({format_dates(job.start, job.end)})"
         job_meta = {
             "job_id": job.id,
             "company": job.company,
@@ -136,7 +136,7 @@ def to_documents(record: Record) -> list[Document]:
         Document(
             id=e.id,
             page_content=f"Education: {e.degree}, {e.school}, {e.location} "
-            f"({_dates(e.start, e.end)})",
+            f"({format_dates(e.start, e.end)})",
             metadata={"kind": "education"},
         )
         for e in p.education

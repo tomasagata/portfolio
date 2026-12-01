@@ -1,0 +1,88 @@
+"""Shapes for the fit check.
+
+The first group is what the LLM must return (enforced with structured output). The second group
+is what the API returns; the field names follow the frontend types in content/fit.ts.
+"""
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+FitStatus = Literal["matched", "adjacent", "gap"]
+
+# --- LLM output --------------------------------------------------------------------------
+
+
+class ExtractedRequirement(BaseModel):
+    text: str = Field(description="One skill or experience, as a short phrase (max ~12 words)")
+    priority: Literal["must", "nice"] = Field(
+        description="'nice' if the posting calls it a plus, preferred or bonus; otherwise 'must'"
+    )
+
+
+class JobPosting(BaseModel):
+    role: str = Field(description="Role title as written, or a short inferred title")
+    company: str = Field(description="Company name, or 'Unknown'")
+    requirements: list[ExtractedRequirement] = Field(description="5 to 10 requirements")
+
+
+class Grade(BaseModel):
+    requirement: int = Field(description="Number of the requirement being graded")
+    status: FitStatus
+    detail: str = Field(description="One sentence, max 30 words")
+    evidence_ids: list[str] = Field(description="Ids of the evidence items that support this")
+
+
+class FitAssessment(BaseModel):
+    grades: list[Grade]
+    resume_summary: str = Field(
+        description="2-3 sentences for the top of a resume aimed at this role, "
+        "using only facts from the evidence"
+    )
+
+
+# --- API output --------------------------------------------------------------------------
+
+
+class Evidence(BaseModel):
+    id: str
+    kind: str
+    text: str
+
+
+class RequirementResult(BaseModel):
+    req: str
+    priority: Literal["must", "nice"]
+    status: FitStatus
+    detail: str
+    evidence: list[Evidence]
+
+
+class ResumeRole(BaseModel):
+    title: str
+    company: str
+    dates: str
+    bullets: list[str]
+
+
+class ResumeApp(BaseModel):
+    name: str
+    url: str
+    shows: list[str]
+
+
+class TailoredResume(BaseModel):
+    headline: str
+    summary: str
+    relevant: list[ResumeRole]
+    earlier: list[ResumeRole]
+    apps: list[ResumeApp]
+
+
+class FitReport(BaseModel):
+    role: str
+    company: str
+    headline: str
+    counts: dict[FitStatus, int]
+    requirements: list[RequirementResult]
+    resume: TailoredResume

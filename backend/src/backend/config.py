@@ -17,6 +17,8 @@ class Settings(BaseSettings):
 
     # Gemini model ids change often; override them in .env instead of editing code.
     chat_model: str = "gemini-flash-latest"
+    # Used when chat_model is overloaded (HTTP 503). Leave empty to disable.
+    chat_fallback_model: str = "gemini-flash-lite-latest"
     embed_model: str = "gemini-embedding-001"
     # 768 instead of the default 3072: pgvector's HNSW index supports at most 2000 dimensions.
     embed_dim: int = 768

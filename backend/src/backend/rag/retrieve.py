@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from langchain_core.documents import Document
 
+from backend.llm import embed_queries
 from backend.rag.store import get_store
 
 
@@ -28,3 +29,15 @@ def search(
     )
     hits = [Hit(doc, 1 - distance) for doc, distance in results]
     return [h for h in hits if h.similarity >= min_similarity]
+
+
+def search_many(queries: list[str], k: int = 4) -> list[list[Hit]]:
+    """Top-k chunks for each query, embedding all queries in a single request."""
+    store = get_store()
+    return [
+        [
+            Hit(doc, 1 - distance)
+            for doc, distance in store.similarity_search_with_score_by_vector(v, k=k)
+        ]
+        for v in embed_queries(queries)
+    ]
