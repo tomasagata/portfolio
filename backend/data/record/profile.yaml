@@ -1,8 +1,13 @@
 # Who I am, education and skills. Contact fields are shown on the resume but never embedded,
 # so the chat can't be asked to read them out.
+#
+# This file and jobs.yaml are the CV: pushing a change to main rebuilds the site (home intro,
+# experience page, cv.pdf) and, once enabled, re-embeds the record for the backend.
 
 name: Tomas Agata
 headline: Software Engineer
+# One line under the name on the home page and in the footer.
+tagline: Engineer. Builder. Shipping things that work.
 city: Buenos Aires, Argentina
 email: tomas@tomasagata.dev
 linkedin: linkedin.com/in/tomasagata
@@ -27,6 +32,19 @@ education:
     location: Buenos Aires, Argentina
     start: 2019-03
     end: 2024-07
+
+# Optional `focus` on a degree: focus area, thesis or honours.
+#
+# Certifications, newest first. One entry looks like:
+#
+# - id: cert-cka
+#   name: Certified Kubernetes Administrator (CKA)
+#   issuer: The Linux Foundation
+#   year: 2026
+#   expires: 2028                       # optional
+#   credential_id: LF-abc123            # optional
+#   verify_url: https://...             # optional
+certifications: []
 
 skills:
   - id: skills-languages

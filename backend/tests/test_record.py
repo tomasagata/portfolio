@@ -4,7 +4,11 @@ report could point at the wrong bullet."""
 from collections import Counter
 from pathlib import Path
 
+import pytest
 import yaml
+from pydantic import ValidationError
+
+from backend.record.loader import Job, load_record
 
 RECORD = Path(__file__).parent.parent / "data" / "record"
 
@@ -16,6 +20,7 @@ def load(name: str):
 def all_ids() -> list[str]:
     profile, jobs, apps = load("profile.yaml"), load("jobs.yaml"), load("apps.yaml")
     ids = [e["id"] for e in profile["education"]] + [s["id"] for s in profile["skills"]]
+    ids += [c["id"] for c in profile.get("certifications", [])]
     for job in jobs:
         ids.append(job["id"])
         ids += [r["id"] for r in job["results"]]
@@ -38,3 +43,13 @@ def test_app_results_exist():
     known = set(all_ids())
     for app in load("apps.yaml"):
         assert set(app.get("related_results", [])) <= known
+
+
+def test_record_matches_the_schema():
+    load_record()  # raises ValidationError on a missing field or a malformed date
+
+
+@pytest.mark.parametrize("start", ["2025-3", "2025-13", "March 2025"])
+def test_malformed_dates_are_rejected(start):
+    with pytest.raises(ValidationError):
+        Job(id="j", company="C", role="R", location="", start=start, end=None, stack=[], results=[])

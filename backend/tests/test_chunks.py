@@ -2,6 +2,7 @@ from datetime import date
 
 from backend.rag.ingest import content_hash, plan_changes
 from backend.record.loader import (
+    Certification,
     Job,
     experience_summary,
     format_months,
@@ -23,6 +24,7 @@ def test_one_chunk_per_record_item():
         + results
         + len(record.profile.skills)
         + len(record.profile.education)
+        + len(record.profile.certifications)
         + len(record.apps)
     )
     assert len(docs) == expected
@@ -64,9 +66,17 @@ def test_only_new_or_changed_chunks_are_embedded():
     assert to_delete == ["gone"]
 
 
-def job(start: str, end: str | None, role: str = "Engineer") -> Job:
+def job(start: str, end: str | None, role: str = "Engineer", **extra) -> Job:
     return Job(
-        id="j", company="C", role=role, location="", start=start, end=end, stack=[], results=[]
+        id="j",
+        company="C",
+        role=role,
+        location="",
+        start=start,
+        end=end,
+        stack=[],
+        results=[],
+        **extra,
     )
 
 
@@ -98,3 +108,21 @@ def test_experience_summary_skips_gaps_between_jobs():
 def test_role_chunks_carry_their_duration():
     docs = {d.id: d for d in to_documents(load_record(), TODAY)}
     assert "(2025-03 to present, 1 year 9 months)" in docs["uva-telemetry"].page_content
+
+
+def test_job_overview_includes_about_and_summary():
+    record = load_record()
+    record.jobs = [job("2024-01", "2024-06", about="Makes widgets.", summary="Built the API.")]
+    overview = next(d for d in to_documents(record, TODAY) if d.metadata["kind"] == "job")
+    assert "About C: Makes widgets." in overview.page_content
+    assert "What I did: Built the API." in overview.page_content
+
+
+def test_certifications_get_their_own_chunk():
+    record = load_record()
+    record.profile.certifications = [
+        Certification(id="cert-x", name="CKA", issuer="The Linux Foundation", year=2026)
+    ]
+    docs = {d.id: d for d in to_documents(record, TODAY)}
+    assert docs["cert-x"].metadata["kind"] == "certification"
+    assert "CKA, issued by The Linux Foundation in 2026" in docs["cert-x"].page_content

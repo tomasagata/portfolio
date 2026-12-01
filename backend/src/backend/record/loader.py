@@ -8,10 +8,11 @@ its embedding means something on its own.
 
 from datetime import date
 from pathlib import Path
+from typing import Annotated
 
 import yaml
 from langchain_core.documents import Document
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
 
 RECORD_DIR = Path(__file__).resolve().parents[3] / "data" / "record"
 
@@ -21,15 +22,35 @@ class Result(BaseModel):
     text: str
 
 
+YearMonth = Annotated[str, StringConstraints(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")]
+
+
+class Project(BaseModel):
+    """Something in progress or recently shipped at the current job (site only, not embedded)."""
+
+    title: str
+    body: str
+    status: str
+
+
 class Job(BaseModel):
     id: str
     company: str
     role: str
     location: str
-    start: str
-    end: str | None
+    start: YearMonth
+    end: YearMonth | None
     stack: list[str]
     results: list[Result]
+    # What the company does, in one or two lines.
+    about: str | None = None
+    # What I did there, in two or three sentences.
+    summary: str | None = None
+    # Shown on the site's current-role card; not embedded.
+    team: str | None = None
+    reports_to: str | None = None
+    scope: str | None = None
+    projects: list[Project] = []
 
 
 class Education(BaseModel):
@@ -37,8 +58,20 @@ class Education(BaseModel):
     degree: str
     school: str
     location: str
-    start: str
-    end: str
+    start: YearMonth
+    end: YearMonth
+    # Focus area, thesis or honours.
+    focus: str | None = None
+
+
+class Certification(BaseModel):
+    id: str
+    name: str
+    issuer: str
+    year: int
+    expires: int | None = None
+    credential_id: str | None = None
+    verify_url: str | None = None
 
 
 class SkillGroup(BaseModel):
@@ -50,12 +83,15 @@ class SkillGroup(BaseModel):
 class Profile(BaseModel):
     name: str
     headline: str
+    # One line under the name on the home page.
+    tagline: str
     city: str
     email: str
     linkedin: str
     languages: list[str]
     summary: str
     education: list[Education]
+    certifications: list[Certification] = []
     skills: list[SkillGroup]
 
 
@@ -117,18 +153,26 @@ def format_months(months: int) -> str:
     return " ".join(parts)
 
 
-def experience_summary(record: Record, today: date) -> str:
-    """Total experience, and experience per technology (every role that used it). Months are
-    counted once even if roles overlap."""
-    total = set().union(*(job_months(j, today) for j in record.jobs))
-    intern = set().union(
-        set(), *(job_months(j, today) for j in record.jobs if "intern" in j.role.lower())
-    )
+def total_months(jobs: list[Job], today: date) -> set[int]:
+    """Every month covered by any of these jobs, counted once even if jobs overlap."""
+    return set().union(set(), *(job_months(j, today) for j in jobs))
+
+
+def tool_months(record: Record, today: date) -> list[tuple[str, set[int]]]:
+    """Months each tool was used (every role that lists it), most used first."""
     by_tool: dict[str, set[int]] = {}
     for job in record.jobs:
         for tool in job.stack:
             by_tool.setdefault(tool, set()).update(job_months(job, today))
-    tools = sorted(by_tool.items(), key=lambda item: (-len(item[1]), item[0]))
+    return sorted(by_tool.items(), key=lambda item: (-len(item[1]), item[0]))
+
+
+def experience_summary(record: Record, today: date) -> str:
+    """Total experience, and experience per technology (every role that used it). Months are
+    counted once even if roles overlap."""
+    total = total_months(record.jobs, today)
+    intern = total_months([j for j in record.jobs if "intern" in j.role.lower()], today)
+    tools = tool_months(record, today)
 
     text = f"Total professional experience as of {today:%Y-%m}: {format_months(len(total))}"
     if intern:
@@ -171,13 +215,13 @@ def to_documents(record: Record, today: date | None = None) -> list[Document]:
             "start": job.start,
             "end": job.end,
         }
-        docs.append(
-            Document(
-                id=job.id,
-                page_content=f"{where}, {job.location}. Tools used: {', '.join(job.stack)}.",
-                metadata={"kind": "job", **job_meta},
-            )
-        )
+        overview = f"{where}, {job.location}."
+        if job.about:
+            overview += f" About {job.company}: {job.about}"
+        if job.summary:
+            overview += f" What I did: {job.summary}"
+        overview += f" Tools used: {', '.join(job.stack)}."
+        docs.append(Document(id=job.id, page_content=overview, metadata={"kind": "job", **job_meta}))
         docs += [
             Document(
                 id=r.id,
@@ -199,10 +243,19 @@ def to_documents(record: Record, today: date | None = None) -> list[Document]:
         Document(
             id=e.id,
             page_content=f"Education: {e.degree}, {e.school}, {e.location} "
-            f"({format_dates(e.start, e.end)})",
+            f"({format_dates(e.start, e.end)})" + (f". Focus: {e.focus}" if e.focus else ""),
             metadata={"kind": "education"},
         )
         for e in p.education
+    ]
+    docs += [
+        Document(
+            id=c.id,
+            page_content=f"Certification: {c.name}, issued by {c.issuer} in {c.year}"
+            + (f", valid until {c.expires}" if c.expires else ""),
+            metadata={"kind": "certification"},
+        )
+        for c in p.certifications
     ]
     docs += [
         Document(

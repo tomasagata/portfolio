@@ -74,7 +74,7 @@ def main() -> None:
     search_cmd.add_argument("query")
     search_cmd.add_argument("-k", type=int, default=5, help="number of results (default 5)")
     search_cmd.add_argument(
-        "--kind", choices=["profile", "job", "result", "skill", "education", "app"]
+        "--kind", choices=["profile", "job", "result", "skill", "education", "certification", "app"]
     )
     fit_cmd = commands.add_parser("fit", help="run a fit check on a job description file")
     fit_cmd.add_argument("path", help="text file with the job description, or - for stdin")

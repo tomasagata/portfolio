@@ -1,6 +1,12 @@
 # Work history, newest first. Each result has a stable id: the fit report cites these ids as
 # evidence, so change an id only if you also want old reports to stop pointing at it.
 # Dates are YYYY-MM; `end: null` means current.
+#
+# Optional fields, shown on the site's experience page when present:
+#   about: what the company does, in one or two lines (embedded)
+#   summary: what you did there, in two or three sentences (embedded)
+#   team / reports_to / scope: facts on the current-role card
+#   projects: [{title, body, status}] on the current-role card ("what I'm working on")
 
 - id: uva
   company: University of Amsterdam
