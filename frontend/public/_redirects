@@ -1,0 +1,2 @@
+# Share links for real reports (/r/<slug>) are not prerendered; serve the SPA shell for them.
+/r/*  /__spa-fallback.html  200

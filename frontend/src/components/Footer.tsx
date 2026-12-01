@@ -61,7 +61,7 @@ function FooterCta() {
   if (activeRole) {
     return (
       <div className="footer-cta">
-        <button type="button" className="btn btn-primary" onClick={() => copy(absoluteUrl(sharePath()))}>
+        <button type="button" className="btn btn-primary" onClick={() => copy(absoluteUrl(sharePath(activeRole.slug)))}>
           {copied ? 'Link copied' : 'Copy share link'}
         </button>
         <span>

@@ -110,3 +110,11 @@
 .fit-spacer {
   height: 96px;
 }
+
+.fit-error {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  color: var(--amber);
+  background: var(--amber-bg);
+  font-size: 15px;
+}

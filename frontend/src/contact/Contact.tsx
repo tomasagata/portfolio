@@ -4,7 +4,7 @@ import type { RouteHandle } from '../components/Layout.tsx'
 import { ArrowRight, Check, Paperclip } from '../components/icons.tsx'
 import { useCopy } from '../components/useCopy.ts'
 import { glance, topics, type TopicId } from '../content/contact.ts'
-import { fitReport, sharePath } from '../content/fit.ts'
+import { sharePath } from '../content/fit.ts'
 import { useActiveRole } from '../fit/activeRole.ts'
 import { pageMeta } from '../meta.ts'
 import { site } from '../site.ts'
@@ -102,7 +102,7 @@ function Contact() {
                 {activeRole ? ', with the fit report,' : ''} went to your inbox.
               </p>
               {activeRole ? (
-                <Link className="btn btn-secondary" to={sharePath()}>
+                <Link className="btn btn-secondary" to={sharePath(activeRole.slug)}>
                   Open resume
                 </Link>
               ) : (
@@ -131,7 +131,9 @@ function Contact() {
                     </strong>
                     , with the job description
                   </span>
-                  <span className="contact-attached-count">{fitReport.matchedShort}</span>
+                  <span className="contact-attached-count">
+                    {activeRole.matched}/{activeRole.total} matched
+                  </span>
                   <button type="button" className="contact-remove" onClick={clearActiveRole}>
                     Remove
                   </button>

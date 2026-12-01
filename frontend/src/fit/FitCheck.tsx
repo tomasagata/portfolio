@@ -1,10 +1,12 @@
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useNavigate, type MetaFunction } from 'react-router'
 import { ChatLauncher } from '../chat/ChatLauncher.tsx'
 import { ArrowRight } from '../components/icons.tsx'
-import { fitProfiles, fitSteps, sampleRole } from '../content/fit.ts'
+import { activeRoleFor, fitProfiles, fitSteps, sampleReport } from '../content/fit.ts'
 import { pageMeta } from '../meta.ts'
+import { ApiError, createFitReport } from './api.ts'
 import { useActiveRole } from './activeRole.ts'
+import { rememberReport } from './useReport.ts'
 import './FitCheck.css'
 
 export const meta: MetaFunction = () =>
@@ -18,16 +20,30 @@ export const meta: MetaFunction = () =>
 function FitCheck() {
   const navigate = useNavigate()
   const { setActiveRole } = useActiveRole()
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  // No analysis backend yet: any job description or profile resolves to the sample role.
-  const startReport = () => {
-    setActiveRole(sampleRole)
-    navigate('/fit/report')
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const jobDescription = String(new FormData(e.currentTarget).get('job_description') ?? '')
+    setPending(true)
+    setError(null)
+    try {
+      const { slug, report } = await createFitReport(jobDescription)
+      const saved = { slug, report, created_at: new Date().toISOString() }
+      rememberReport(saved)
+      setActiveRole(activeRoleFor(saved))
+      navigate('/fit/report')
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Something went wrong. Try again.')
+      setPending(false)
+    }
   }
 
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    startReport()
+  // No job post: show the sample report.
+  const showSample = () => {
+    setActiveRole(activeRoleFor(sampleReport))
+    navigate('/fit/report')
   }
 
   return (
@@ -41,28 +57,46 @@ function FitCheck() {
             for the role, and a link to forward.
           </p>
 
-          <form className="fit-form" id="fit" onSubmit={onSubmit}>
+          <form className="fit-form" id="fit" onSubmit={onSubmit} aria-busy={pending}>
             <label className="eyebrow" htmlFor="jd">
               Job description
             </label>
             <textarea
               id="jd"
+              name="job_description"
               className="input"
               rows={6}
               required
-              placeholder="Paste the job description, or a link to the posting"
+              minLength={50}
+              maxLength={20000}
+              readOnly={pending}
+              placeholder="Paste the job description"
             />
+            {error && (
+              <p className="fit-error" role="alert">
+                {error}
+              </p>
+            )}
             <div className="fit-form-actions">
-              <button type="submit" className="btn btn-primary btn-lg">
-                Check my fit
-                <ArrowRight />
+              <button type="submit" className="btn btn-primary btn-lg" disabled={pending}>
+                {pending ? 'Checking your fit…' : 'Check my fit'}
+                {!pending && <ArrowRight />}
               </button>
-              <span className="muted">No job post? Start from a profile:</span>
-              {fitProfiles.map((p) => (
-                <button type="button" className="chip" key={p} onClick={startReport}>
-                  {p}
-                </button>
-              ))}
+              {pending ? (
+                <span className="muted" role="status">
+                  Reading the requirements and matching them to my record. This takes about 30
+                  seconds.
+                </span>
+              ) : (
+                <>
+                  <span className="muted">No job post? Start from a profile:</span>
+                  {fitProfiles.map((p) => (
+                    <button type="button" className="chip" key={p} onClick={showSample}>
+                      {p}
+                    </button>
+                  ))}
+                </>
+              )}
             </div>
           </form>
 

@@ -29,3 +29,10 @@ FastAPI service behind the fit check: it stores the career record as embeddings 
 | `POST /fit` `{"job_description": "..."}` | Runs a fit check (~25s), saves it, returns `{slug, report}`. 50 to 20,000 characters; 5 per IP per hour; 503 when the model is busy |
 | `GET /reports/{slug}` | A saved report for the share page (`{slug, created_at, report}`); 404 if unknown |
 | `GET /health` | Liveness check |
+
+## Connecting the frontend
+
+The frontend calls this API at `VITE_API_URL` (default `http://localhost:8000`; see
+`frontend/.env.example`). The API only accepts browser requests from `CORS_ORIGINS`, a JSON list
+that defaults to `["http://localhost:5173"]`. In production set both, e.g.
+`CORS_ORIGINS='["https://tomasagata.dev"]'`.

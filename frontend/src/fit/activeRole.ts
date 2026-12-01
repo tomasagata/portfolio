@@ -46,13 +46,20 @@ function parse(raw: string | null): ActiveRole | null {
       typeof value === 'object' &&
       'role' in value &&
       'company' in value &&
+      'slug' in value &&
+      'matched' in value &&
+      'total' in value &&
       typeof value.role === 'string' &&
-      typeof value.company === 'string'
+      typeof value.company === 'string' &&
+      typeof value.slug === 'string' &&
+      typeof value.matched === 'number' &&
+      typeof value.total === 'number'
     ) {
-      return { role: value.role, company: value.company }
+      const { role, company, slug, matched, total } = value
+      return { role, company, slug, matched, total }
     }
   } catch {
-    // Fall through: a malformed entry counts as no role.
+    // Fall through: a malformed or old-format entry counts as no role.
   }
   return null
 }

@@ -303,3 +303,9 @@
   gap: 8px;
   margin-top: 2px;
 }
+
+.req-nice {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
