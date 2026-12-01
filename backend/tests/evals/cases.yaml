@@ -24,6 +24,9 @@
     - about: startup|small team
       status: [matched, adjacent]
       evidence_any: [uva-team-lead]
+    - about: technical direction|lead
+      status: [matched]
+      evidence_any: [uva-team-lead, uva-delivery]
 
 - jd: jds/creative-chaos-windows.md
   max_matched: 0
@@ -85,6 +88,9 @@
     - about: code review
       status: [matched]
       evidence_any: [uva-delivery]
+    - about: communicat|stakeholder
+      status: [matched, adjacent]
+      evidence_any: [uva-ericsson, uva-demos, huawei-cloud-expert]
     - about: protobuf
       status: [gap]
     - about: jenkins

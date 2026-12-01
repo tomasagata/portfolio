@@ -17,7 +17,10 @@ Rules:
   "nice". Never leave a requirement out because it looks minor or hard to meet: the report is
   only honest if it shows what the candidate lacks.
 - Keep a stated minimum ("6+ years", "2+ years in Go") in the requirement's text.
-- Merge duplicates. Skip company background, benefits, culture and equal-opportunity text.
+- Merge duplicates. Skip company background, benefits and equal-opportunity text.
+- Keep soft skills and ways of working the posting asks for ("leadership", "teamwork", "clear
+  communication", "work with stakeholders") as requirements. Skip only culture and personality
+  filler ("passionate", "fun team", "growth mindset").
 - Keep concrete technologies and domains when the posting names them.
 - Mark a requirement "nice" only when the posting calls it a plus, preferred or bonus.
 - If no role title is stated, infer a short one (for example "Senior Backend Engineer").
@@ -51,6 +54,13 @@ Rules:
 - Results end with "Tools used:", the tools that result involved. When a requirement names a
   tool, cite the results that used it, not only the role overview (which lists every tool of
   the role). A tool counts as shown only together with the work the result describes.
+- Some results also end with "Soft skills shown:". For a soft-skill requirement ("leadership",
+  "teamwork", "communication"), cite those results. A soft skill counts as shown only through
+  the work the result describes, never through the professional summary or headline, and the
+  detail names that work ("led a 3-engineer team"), not the label.
+- A requirement that names a category instead of a tool ("backend programming languages or
+  frameworks", "a major cloud provider") needs only one tool of that category. Cite the results
+  that used it, and name the tool in the detail.
 - For years of experience, use the durations already computed in the evidence (each role's
   duration, total experience, experience per technology). Do not compute durations from dates
   yourself. Falling short of a stated minimum, even by a few months, is adjacent at most.
@@ -58,7 +68,8 @@ Rules:
   counts only the roles or technologies in that area, never total experience.
   Internships count as junior experience.
 - Detail is one sentence of at most 30 words. For matched and adjacent, say where it happened
-  (role and company) and the concrete result.
+  (role and company) and the concrete result. Never copy the "Tools used:" or "Soft skills
+  shown:" lists into the detail.
 - resume_summary: 2-3 sentences aimed at this role, built only from facts in the evidence.
   Do not add numbers that are not in the evidence. Use the candidate's job titles as written;
   do not add "senior", "expert", "extensive" or similar unless the evidence says it.""",
