@@ -1,0 +1,20 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Tomas", email = "tomas@tomasagata.dev" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi[standard-no-fastapi-cloud-cli]>=0.165.0",
+    "langchain>=1.5.2",
+]
+
+[project.scripts]
+backend = "backend:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
