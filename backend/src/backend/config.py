@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     # MMR trade-off: 1.0 is pure relevance (same as similarity), 0.0 is pure diversity.
     mmr_lambda: float = 0.5
 
+    # Fit checks allowed per client IP in any rolling hour (each one costs 2 model requests).
+    fit_checks_per_hour: int = 5
+
     # Stay under the free tier's requests-per-minute limit.
     llm_requests_per_minute: int = 10
 

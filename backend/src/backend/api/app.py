@@ -1,9 +1,21 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.api.routes import fit, reports
 from backend.config import get_settings
+from backend.reports import ensure_tables
 
-app = FastAPI(title="Portfolio fit check")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    ensure_tables()
+    yield
+
+
+app = FastAPI(title="Portfolio fit check", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -11,6 +23,9 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+app.include_router(fit.router)
+app.include_router(reports.router)
 
 
 @app.get("/health")

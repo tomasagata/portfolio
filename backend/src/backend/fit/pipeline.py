@@ -13,6 +13,7 @@ has to be checked against the record, not trusted.
 import re
 from dataclasses import dataclass
 
+from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.documents import Document
 
 from backend.config import get_settings
@@ -43,6 +44,8 @@ class FitCheckRun:
     pool: dict[str, Document]
     assessment: FitAssessment
     report: FitReport
+    # Models that answered, e.g. the fallback when the main model was unavailable.
+    models: list[str]
 
 
 # --- 1. extract ---------------------------------------------------------------------------
@@ -197,14 +200,15 @@ def run_fit_check(job_description: str) -> FitCheckRun:
     record = load_record()
     record_docs = to_documents(record)
 
-    posting = extract(job_description)
     settings = get_settings()
-    if settings.evidence_mode == "full":
-        hits = [[] for _ in posting.requirements]
-        pool = {d.id: d for d in record_docs}
-    else:
-        hits = search_many([r.text for r in posting.requirements], k=settings.evidence_k)
-        pool = build_pool(record_docs, hits)
-    assessment = grade(posting, pool)
+    with get_usage_metadata_callback() as usage:
+        posting = extract(job_description)
+        if settings.evidence_mode == "full":
+            hits = [[] for _ in posting.requirements]
+            pool = {d.id: d for d in record_docs}
+        else:
+            hits = search_many([r.text for r in posting.requirements], k=settings.evidence_k)
+            pool = build_pool(record_docs, hits)
+        assessment = grade(posting, pool)
     report = build_report(record, record_docs, posting, assessment, pool)
-    return FitCheckRun(posting, hits, pool, assessment, report)
+    return FitCheckRun(posting, hits, pool, assessment, report, sorted(usage.usage_metadata))
