@@ -10,9 +10,13 @@ EXTRACT = ChatPromptTemplate.from_messages(
             """You read job postings and list what a hiring manager would screen candidates for.
 
 Rules:
-- Return 5 to 10 requirements. Each is one skill or kind of experience, as a short phrase.
+- Return 5 to 12 requirements. Each is one skill or kind of experience, as a short phrase.
 - Cover both what the person will do (responsibilities) and what they must have
   (qualifications). A responsibility like "work with customers" is a requirement too.
+- Include every nice-to-have the posting lists (domains, certifications, tools), marked
+  "nice". Never leave a requirement out because it looks minor or hard to meet: the report is
+  only honest if it shows what the candidate lacks.
+- Keep a stated minimum ("6+ years", "2+ years in Go") in the requirement's text.
 - Merge duplicates. Skip company background, benefits, culture and equal-opportunity text.
 - Keep concrete technologies and domains when the posting names them.
 - Mark a requirement "nice" only when the posting calls it a plus, preferred or bonus.
@@ -44,7 +48,12 @@ Rules:
   which part is missing. Alternatives ("AWS, GCP or Azure", "Jenkins or a similar tool") need
   only one.
 - Cite only ids from the evidence list. Never use knowledge about the candidate from elsewhere.
-- Judge seniority and years from the dates given. Count internships as junior experience.
+- For years of experience, use the durations already computed in the evidence (each role's
+  duration, total experience, experience per technology). Do not compute durations from dates
+  yourself. Falling short of a stated minimum, even by a few months, is adjacent at most.
+  A minimum for a specific area ("5+ years in Windows systems engineering", "2+ years in Go")
+  counts only the roles or technologies in that area, never total experience.
+  Internships count as junior experience.
 - Detail is one sentence of at most 30 words. For matched and adjacent, say where it happened
   (role and company) and the concrete result.
 - resume_summary: 2-3 sentences aimed at this role, built only from facts in the evidence.

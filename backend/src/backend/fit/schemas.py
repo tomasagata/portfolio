@@ -23,7 +23,7 @@ class ExtractedRequirement(BaseModel):
 class JobPosting(BaseModel):
     role: str = Field(description="Role title as written, or a short inferred title")
     company: str = Field(description="Company name, or 'Unknown'")
-    requirements: list[ExtractedRequirement] = Field(description="5 to 10 requirements")
+    requirements: list[ExtractedRequirement] = Field(description="5 to 12 requirements")
 
 
 class Grade(BaseModel):

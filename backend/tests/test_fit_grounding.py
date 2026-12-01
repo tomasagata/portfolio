@@ -69,6 +69,11 @@ def test_invented_numbers_are_caught():
     assert unsupported_numbers("Shipped 40 releases.", source) == ["40"]
 
 
+def test_numbers_must_match_whole_and_dates_do_not_count():
+    assert unsupported_numbers("Shipped 1 release.", "shipped 16 releases") == ["1"]
+    assert unsupported_numbers("Led 12 engineers.", "experience as of 2026-12") == ["12"]
+
+
 def test_report_falls_back_to_the_written_summary_when_numbers_are_invented():
     report = build_report(RECORD, DOCS, POSTING, assessment(summary="Led 12 engineers."), POOL)
     assert report.resume.summary == RECORD.profile.summary

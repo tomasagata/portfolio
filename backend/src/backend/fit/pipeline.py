@@ -122,11 +122,15 @@ def ground(
 
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+YEAR_MONTH = re.compile(r"\b\d{4}-\d{2}\b")
 
 
 def unsupported_numbers(text: str, source: str) -> list[str]:
-    """Numbers in `text` that never appear in `source`: the easiest hallucination to catch."""
-    return [n for n in NUMBER.findall(text) if n not in source]
+    """Numbers in `text` that never appear in `source`: the easiest hallucination to catch.
+    Numbers are compared whole ("1" is not found inside "16"), and YYYY-MM dates are ignored so
+    the month in "2026-12" can't vouch for "12 engineers"."""
+    known = set(NUMBER.findall(YEAR_MONTH.sub(" ", source)))
+    return [n for n in NUMBER.findall(YEAR_MONTH.sub(" ", text)) if n not in known]
 
 
 # --- 5. build -----------------------------------------------------------------------------

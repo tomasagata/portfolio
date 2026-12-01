@@ -1,5 +1,16 @@
+from datetime import date
+
 from backend.rag.ingest import content_hash, plan_changes
-from backend.record.loader import load_record, to_documents
+from backend.record.loader import (
+    Job,
+    experience_summary,
+    format_months,
+    job_months,
+    load_record,
+    to_documents,
+)
+
+TODAY = date(2026, 12, 1)
 
 
 def test_one_chunk_per_record_item():
@@ -7,7 +18,7 @@ def test_one_chunk_per_record_item():
     docs = to_documents(record)
     results = sum(len(j.results) for j in record.jobs)
     expected = (
-        1  # profile summary
+        3  # profile summary, experience, languages
         + len(record.jobs)
         + results
         + len(record.profile.skills)
@@ -51,3 +62,39 @@ def test_only_new_or_changed_chunks_are_embedded():
     to_embed, to_delete = plan_changes(docs, existing)
     assert [d.id for d in to_embed] == [docs[1].id, docs[2].id]
     assert to_delete == ["gone"]
+
+
+def job(start: str, end: str | None, role: str = "Engineer") -> Job:
+    return Job(
+        id="j", company="C", role=role, location="", start=start, end=end, stack=[], results=[]
+    )
+
+
+def test_finished_jobs_count_start_and_end_months():
+    assert len(job_months(job("2021-04", "2024-03"), TODAY)) == 36
+    assert len(job_months(job("2024-04", "2024-08"), TODAY)) == 5
+
+
+def test_current_jobs_count_months_before_this_one():
+    assert len(job_months(job("2025-03", None), TODAY)) == 21
+
+
+def test_format_months():
+    assert format_months(21) == "1 year 9 months"
+    assert format_months(24) == "2 years"
+    assert format_months(5) == "5 months"
+    assert format_months(1) == "1 month"
+
+
+def test_experience_summary_skips_gaps_between_jobs():
+    text = experience_summary(load_record(), TODAY)
+    # 36 + 5 + 21 months; the master's (2024-09 to 2025-02) is not work experience
+    assert "Total professional experience as of 2026-12: 5 years 2 months" in text
+    assert "of which 5 months as an intern" in text
+    assert "Go 1 year 9 months" in text
+    assert "Python 4 years 9 months" in text
+
+
+def test_role_chunks_carry_their_duration():
+    docs = {d.id: d for d in to_documents(load_record(), TODAY)}
+    assert "(2025-03 to present, 1 year 9 months)" in docs["uva-telemetry"].page_content

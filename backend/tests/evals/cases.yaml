@@ -80,7 +80,8 @@
       status: [matched]
       evidence_any: [uva-eks-e2e, huawei-migration]
     - about: english
-      status: [adjacent, gap]
+      status: [matched]
+      evidence_any: [profile-languages]
     - about: code review
       status: [matched]
       evidence_any: [uva-delivery]

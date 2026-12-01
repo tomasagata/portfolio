@@ -6,6 +6,7 @@ the fit report can cite by id, and it carries its context (role, company, dates)
 its embedding means something on its own.
 """
 
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -52,6 +53,7 @@ class Profile(BaseModel):
     city: str
     email: str
     linkedin: str
+    languages: list[str]
     summary: str
     education: list[Education]
     skills: list[SkillGroup]
@@ -87,20 +89,81 @@ def format_dates(start: str, end: str | None) -> str:
     return f"{start} to {end or 'present'}"
 
 
-def to_documents(record: Record) -> list[Document]:
+# --- Durations ---------------------------------------------------------------------------
+# LLMs are unreliable at date arithmetic, and don't know today's date. So durations are
+# computed here and written into the chunks; the grader reads "1 year 9 months" instead of
+# working it out from "2025-03 to present".
+
+
+def _month_index(yyyy_mm: str) -> int:
+    year, month = yyyy_mm.split("-")
+    return int(year) * 12 + int(month) - 1
+
+
+def job_months(job: Job, today: date) -> set[int]:
+    """The months a job covers. A finished job counts its start and end months; a current one
+    counts every month before the current one."""
+    end = _month_index(job.end) + 1 if job.end else today.year * 12 + today.month - 1
+    return set(range(_month_index(job.start), end))
+
+
+def format_months(months: int) -> str:
+    years, rest = divmod(months, 12)
+    parts = []
+    if years:
+        parts.append(f"{years} year{'s' if years > 1 else ''}")
+    if rest or not years:
+        parts.append(f"{rest} month{'s' if rest != 1 else ''}")
+    return " ".join(parts)
+
+
+def experience_summary(record: Record, today: date) -> str:
+    """Total experience, and experience per technology (every role that used it). Months are
+    counted once even if roles overlap."""
+    total = set().union(*(job_months(j, today) for j in record.jobs))
+    intern = set().union(
+        set(), *(job_months(j, today) for j in record.jobs if "intern" in j.role.lower())
+    )
+    by_tool: dict[str, set[int]] = {}
+    for job in record.jobs:
+        for tool in job.stack:
+            by_tool.setdefault(tool, set()).update(job_months(job, today))
+    tools = sorted(by_tool.items(), key=lambda item: (-len(item[1]), item[0]))
+
+    text = f"Total professional experience as of {today:%Y-%m}: {format_months(len(total))}"
+    if intern:
+        text += f", of which {format_months(len(intern))} as an intern"
+    text += ". Experience per technology, counting every role that used it: "
+    text += "; ".join(f"{tool} {format_months(len(months))}" for tool, months in tools) + "."
+    return text
+
+
+def to_documents(record: Record, today: date | None = None) -> list[Document]:
     """Turn the record into chunks. Contact details (email, LinkedIn) are left out on purpose:
     anything embedded can be retrieved and repeated by the chat."""
+    today = today or date.today()
     p = record.profile
     docs = [
         Document(
             id="profile-summary",
             page_content=f"Professional summary of {p.name}, {p.headline}: {p.summary}",
             metadata={"kind": "profile"},
-        )
+        ),
+        Document(
+            id="profile-experience",
+            page_content=experience_summary(record, today),
+            metadata={"kind": "profile"},
+        ),
+        Document(
+            id="profile-languages",
+            page_content=f"Languages: {', '.join(p.languages)}",
+            metadata={"kind": "profile"},
+        ),
     ]
 
     for job in record.jobs:
-        where = f"{job.role} at {job.company} ({format_dates(job.start, job.end)})"
+        duration = format_months(len(job_months(job, today)))
+        where = f"{job.role} at {job.company} ({format_dates(job.start, job.end)}, {duration})"
         job_meta = {
             "job_id": job.id,
             "company": job.company,
