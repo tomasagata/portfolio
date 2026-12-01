@@ -8,7 +8,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from backend.record.loader import Job, Result, load_record
+from backend.record.loader import Job, Record, Result, load_record
 
 RECORD = Path(__file__).parent.parent / "data" / "record"
 
@@ -67,3 +67,10 @@ def test_result_skills_must_be_in_the_job_stack():
             stack=["Go"],
             results=[Result(id="r", text="t", skills=["Go", "Rust"])],
         )
+
+
+def test_result_soft_skills_must_be_in_the_profile_list():
+    data = load_record().model_dump()
+    data["jobs"][0]["results"][0]["soft_skills"] = ["Leadership", "Juggling"]
+    with pytest.raises(ValidationError, match="soft skill Juggling, which is not in soft_skills"):
+        Record.model_validate(data)

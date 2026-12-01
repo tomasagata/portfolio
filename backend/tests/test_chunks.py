@@ -4,10 +4,12 @@ from backend.rag.ingest import content_hash, plan_changes
 from backend.record.loader import (
     Certification,
     Job,
+    Result,
     experience_summary,
     format_months,
     job_months,
     load_record,
+    result_text,
     to_documents,
 )
 
@@ -45,8 +47,31 @@ def test_result_chunks_end_with_the_tools_they_used():
         "with Prometheus and Grafana. Tools used: Prometheus, Grafana."
     )
     # A trailing period in the YAML doesn't double up.
-    assert docs["uva-team-lead"].page_content.endswith("for Loom. Tools used: Python, Go.")
+    assert docs["uva-team-lead"].page_content.endswith(
+        "for Loom. Tools used: Python, Go. Soft skills shown: Leadership, Teamwork."
+    )
     assert "Tools used" not in docs["uva-delivery"].page_content
+
+
+def test_result_chunks_end_with_the_soft_skills_they_show():
+    docs = {d.id: d for d in to_documents(load_record())}
+    assert docs["uva-delivery"].page_content.endswith(
+        "for go-to-market. Soft skills shown: Leadership, Ownership, Planning & delivery."
+    )
+    assert "Soft skills" not in docs["uva-telemetry"].page_content
+
+
+def test_untagged_results_keep_their_text_as_written():
+    # Unchanged text keeps the content hash, so the chunk isn't re-embedded.
+    assert result_text("Engineer at C", Result(id="r", text="Did a thing")) == (
+        "Engineer at C: Did a thing"
+    )
+
+
+def test_soft_skill_list_is_not_embedded_on_its_own():
+    for doc in to_documents(load_record()):
+        if doc.metadata["kind"] != "result":
+            assert "Soft skills" not in doc.page_content
 
 
 def test_contact_details_are_never_embedded():

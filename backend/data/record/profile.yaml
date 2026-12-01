@@ -79,3 +79,16 @@ skills:
   - id: skills-other
     label: Other
     items: [ML/AI, React (familiar)]
+
+# The soft skills a result in jobs.yaml can list under `soft_skills`. Used by the fit check only:
+# they're written into the results that show them, never shown or embedded on their own, so a
+# soft skill always comes with the work that backs it.
+soft_skills:
+  - Leadership
+  - Teamwork
+  - Communication
+  - Ownership
+  - Planning & delivery
+  - Customer-facing work
+  - Stakeholder management
+  - Cross-team collaboration

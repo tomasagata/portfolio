@@ -23,6 +23,9 @@ class Result(BaseModel):
     # The tools this result involved, each one from the job's stack. They're written into the
     # result's chunk, so the fit grader can cite this result (not just the job) for a tool.
     skills: list[str] = []
+    # The soft skills this result shows (leadership, teamwork...), each one from the profile's
+    # soft_skills. Written into the chunk like skills, so vague requirements can cite the work.
+    soft_skills: list[str] = []
 
 
 YearMonth = Annotated[str, StringConstraints(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")]
@@ -111,6 +114,9 @@ class Profile(BaseModel):
     education: list[Education]
     certifications: list[Certification] = []
     skills: list[SkillGroup]
+    # The soft skills a result can list. Not embedded on their own: a soft skill only counts
+    # through a result that shows it.
+    soft_skills: list[str] = []
 
 
 class App(BaseModel):
@@ -126,6 +132,21 @@ class Record(BaseModel):
     profile: Profile
     jobs: list[Job]
     apps: list[App]
+
+    @model_validator(mode="after")
+    def results_use_profile_soft_skills(self) -> Record:
+        """Soft skills come from one list, so the same skill is always written the same way."""
+        allowed = self.profile.soft_skills
+        for job in self.jobs:
+            for r in job.results:
+                unknown = [s for s in r.soft_skills if s not in allowed]
+                if unknown:
+                    raise ValueError(
+                        f"Result {r.id!r} of job {job.id!r} lists the soft skill "
+                        f"{', '.join(unknown)}, which is not in soft_skills in profile.yaml. "
+                        f"Allowed: {', '.join(allowed) or '(none)'}"
+                    )
+        return self
 
 
 def load_record(directory: Path = RECORD_DIR) -> Record:
@@ -201,10 +222,16 @@ def experience_summary(record: Record, today: date) -> str:
 
 
 def result_text(where: str, result: Result) -> str:
-    """A result's chunk: where it happened, what was done, and the tools it used."""
-    if not result.skills:
+    """A result's chunk: where it happened, what was done, the tools it used and the soft
+    skills it shows."""
+    if not result.skills and not result.soft_skills:
         return f"{where}: {result.text}"
-    return f"{where}: {result.text.rstrip('.')}. Tools used: {', '.join(result.skills)}."
+    text = f"{where}: {result.text.rstrip('.')}."
+    if result.skills:
+        text += f" Tools used: {', '.join(result.skills)}."
+    if result.soft_skills:
+        text += f" Soft skills shown: {', '.join(result.soft_skills)}."
+    return text
 
 
 def to_documents(record: Record, today: date | None = None) -> list[Document]:

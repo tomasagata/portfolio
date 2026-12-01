@@ -21,7 +21,9 @@ from backend.record.loader import (
 
 
 def export_site(record: Record, today: date) -> dict[str, Any]:
-    profile = record.profile.model_dump(exclude={"education", "certifications", "skills"})
+    profile = record.profile.model_dump(
+        exclude={"education", "certifications", "skills", "soft_skills"}
+    )
     jobs = []
     for job in record.jobs:
         months = len(job_months(job, today))

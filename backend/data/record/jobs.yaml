@@ -5,6 +5,10 @@
 # Each result can list `skills`: the tools it used, each one from the job's `stack`. They're
 # embedded with the result, so the fit report can cite it for those tools.
 #
+# Each result can also list `soft_skills` it shows (leadership, teamwork...), each one from
+# `soft_skills` in profile.yaml. They're embedded the same way, so the fit report can cite the
+# result for vague requirements like "leadership skills". They're not shown anywhere.
+#
 # Optional fields, shown on the site's experience page when present:
 #   about: what the company does, in one or two lines (embedded)
 #   summary: what you did there, in two or three sentences (embedded)
@@ -22,15 +26,18 @@
   results:
     - id: uva-loom
       skills: [Kubernetes]
+      soft_skills: [Leadership]
       text: >-
         Leading development of Loom: an open-source project that brings VNF workloads natively to
         Kubernetes, allowing seamless scaling, deployment and hardware offloading
     - id: uva-team-lead
       skills: [Python, Go]
+      soft_skills: [Leadership, Teamwork]
       text: >-
         Leading a 3-engineer team to design and develop a Python- and Go-based cloud-native
         event-driven architecture for Loom.
     - id: uva-delivery
+      soft_skills: [Leadership, Ownership, Planning & delivery]
       text: >-
         Owned team delivery by assigning work, reviewing all code before merge and driving
         deadlines, shipping 16 releases including 4 business-critical deliverables for
@@ -61,10 +68,12 @@
         them as versioned artifacts
     - id: uva-ai-workflow
       skills: [Claude Code]
+      soft_skills: [Leadership]
       text: >-
         Made LLMs (Claude Code) part of the team's daily workflow and set review standards for
         AI-generated code, keeping test and coverage gates in place while shipping 16 releases
     - id: uva-demos
+      soft_skills: [Leadership, Communication, Cross-team collaboration]
       text: >-
         Led design and development of 2 live demos: a joint booth demo with partner Fortaegis at
         Supercomputing 2026 (SC26), and a demo for partner teams of Future Network Services, the
@@ -73,6 +82,7 @@
       skills: [AWS EKS, Terraform, Ansible]
       text: Provisioned and ran end-to-end tests in AWS EKS cluster with Terraform and Ansible
     - id: uva-ericsson
+      soft_skills: [Stakeholder management, Cross-team collaboration]
       text: Working with partner Ericsson on go-to-market efforts
 
 - id: huawei
@@ -85,17 +95,20 @@
   results:
     - id: huawei-cloud-expert
       skills: [Huawei Cloud, Terraform, Ansible]
+      soft_skills: [Customer-facing work, Communication]
       text: >-
         Worked as technical expert to help customers design, migrate, optimize costs, and automate
         infrastructure deployments for Huawei's cloud platform
     - id: huawei-migration
       skills: [Terraform, Ansible, Huawei Cloud]
+      soft_skills: [Customer-facing work, Ownership]
       text: >-
         Migrated part of a client's on-premise infrastructure to the cloud: inventoried all
         microservices, configurations and databases, then migrated them component-by-component
         using Terraform and Ansible
     - id: huawei-ai-cost-poc
       skills: [Huawei Cloud]
+      soft_skills: [Customer-facing work, Cross-team collaboration]
       text: >-
         Built a proof-of-concept that halved a customer's AI infrastructure costs on Huawei Cloud,
         which the sales team cited as a key technical differentiator in closing a $360K ARR
@@ -111,6 +124,7 @@
   results:
     - id: efege-monitoring
       skills: [Python, FastAPI, PostgreSQL, Telegram]
+      soft_skills: [Ownership]
       text: >-
         Built and operated a platform (Python/FastAPI, PostgreSQL, Telegram alerts) for remote
         monitoring of Windows/Linux machines
@@ -122,6 +136,7 @@
         performance.
     - id: efege-uptime
       skills: [Telegram, Python, PostgreSQL]
+      soft_skills: [Ownership]
       text: >-
         Kept worker uptime above 99%, and cut the mean time to detect hardware problems from hours
         to seconds

@@ -35,3 +35,7 @@ def test_written_file_is_valid_json(tmp_path):
     out = tmp_path / "nested" / "record.json"
     write_export(out, TODAY)
     assert json.loads(out.read_text())["profile"]["name"] == "Tomas Agata"
+
+
+def test_soft_skills_stay_out_of_the_site():
+    assert "soft_skills" not in DATA["profile"]
