@@ -24,7 +24,11 @@ class Settings(BaseSettings):
     # 768 instead of the default 3072: pgvector's HNSW index supports at most 2000 dimensions.
     embed_dim: int = 768
 
-    # How evidence is picked for each requirement. "similarity" takes the k closest chunks;
+    # What the grader sees. "retrieve" sends the chunks found by searching for each requirement;
+    # "full" sends the whole record and skips the search (fine while the record is small).
+    evidence_mode: Literal["retrieve", "full"] = "full"
+
+    # How evidence is picked for each requirement (evidence_mode="retrieve"). "similarity" takes the k closest chunks;
     # "mmr" (maximal marginal relevance) takes close chunks that also differ from each other.
     retrieval_mode: Literal["similarity", "mmr"] = "similarity"
     # Chunks retrieved per requirement.

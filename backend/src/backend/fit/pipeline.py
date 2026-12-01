@@ -194,8 +194,13 @@ def run_fit_check(job_description: str) -> FitCheckRun:
     record_docs = to_documents(record)
 
     posting = extract(job_description)
-    hits = search_many([r.text for r in posting.requirements], k=get_settings().evidence_k)
-    pool = build_pool(record_docs, hits)
+    settings = get_settings()
+    if settings.evidence_mode == "full":
+        hits = [[] for _ in posting.requirements]
+        pool = {d.id: d for d in record_docs}
+    else:
+        hits = search_many([r.text for r in posting.requirements], k=settings.evidence_k)
+        pool = build_pool(record_docs, hits)
     assessment = grade(posting, pool)
     report = build_report(record, record_docs, posting, assessment, pool)
     return FitCheckRun(posting, hits, pool, assessment, report)

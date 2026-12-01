@@ -8,9 +8,11 @@ between runs, so look at the totals over several cases, not one line.
 """
 
 import re
+import time
 from pathlib import Path
 
 import yaml
+from langchain_core.callbacks import get_usage_metadata_callback
 
 from backend.config import get_settings
 from backend.fit.pipeline import run_fit_check
@@ -18,12 +20,23 @@ from backend.fit.pipeline import run_fit_check
 HERE = Path(__file__).parent
 
 
-def check_case(case: dict) -> dict[str, list[bool]]:
-    run = run_fit_check((HERE / case["jd"]).read_text())
+def check_case(case: dict) -> tuple[dict[str, list[bool]], float, int]:
+    """Score one case. Returns the scores, the seconds it took and the input tokens sent."""
+    start = time.perf_counter()
+    with get_usage_metadata_callback() as usage:
+        run = run_fit_check((HERE / case["jd"]).read_text())
+    seconds = time.perf_counter() - start
     report = run.report
     scores: dict[str, list[bool]] = {"found": [], "status": [], "shown": [], "cited": []}
 
+    # Usage is keyed by model, which also shows whether the fallback model answered.
+    tokens_in = sum(u["input_tokens"] for u in usage.usage_metadata.values())
+    models = ", ".join(
+        f"{name} {u['input_tokens']:,} in / {u['output_tokens']:,} out"
+        for name, u in usage.usage_metadata.items()
+    )
     print(f"\n{report.role} at {report.company}: {report.counts}")
+    print(f"  {seconds:.1f}s, {len(run.pool)} evidence items, {models}")
     for exp in case["expect"]:
         pattern = re.compile(exp["about"], re.IGNORECASE)
         req = next((r for r in report.requirements if pattern.search(r.req)), None)
@@ -54,21 +67,28 @@ def check_case(case: dict) -> dict[str, list[bool]]:
         scores["status"].append(ok)
         if not ok:
             print(f"  ✗ {report.counts['matched']} matched, at most {case['max_matched']} expected")
-    return scores
+    return scores, seconds, tokens_in
 
 
 def main() -> None:
     settings = get_settings()
-    print(
-        f"chat={settings.chat_model}  retrieval={settings.retrieval_mode}  k={settings.evidence_k}",
-        end="",
-    )
-    print(f" (lambda {settings.mmr_lambda})" if settings.retrieval_mode == "mmr" else "")
+    if settings.evidence_mode == "full":
+        print(f"chat={settings.chat_model}  evidence=full record")
+    else:
+        mmr = f" lambda={settings.mmr_lambda}" if settings.retrieval_mode == "mmr" else ""
+        print(
+            f"chat={settings.chat_model}  evidence=retrieved"
+            f"  ({settings.retrieval_mode} k={settings.evidence_k}{mmr})"
+        )
 
     totals: dict[str, list[bool]] = {"found": [], "status": [], "shown": [], "cited": []}
+    seconds, tokens = [], []
     for case in yaml.safe_load((HERE / "cases.yaml").read_text()):
-        for key, values in check_case(case).items():
+        scores, case_seconds, case_tokens = check_case(case)
+        for key, values in scores.items():
             totals[key] += values
+        seconds.append(case_seconds)
+        tokens.append(case_tokens)
 
     labels = {
         "found": "requirements extracted",
@@ -80,6 +100,8 @@ def main() -> None:
     for key, label in labels.items():
         values = totals[key]
         print(f"{label:24} {sum(values)}/{len(values)}")
+    print(f"{'avg time per case':24} {sum(seconds) / len(seconds):.1f}s")
+    print(f"{'avg input tokens':24} {sum(tokens) // len(tokens):,}")
 
 
 if __name__ == "__main__":
