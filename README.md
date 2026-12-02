@@ -40,6 +40,7 @@ In the GitHub repo, **Settings → Secrets and variables → Actions**:
 | `CLOUDFLARE_API_TOKEN` | secret | API token with **Cloudflare Pages: Edit** |
 | `CLOUDFLARE_ACCOUNT_ID` | secret | Your Cloudflare account id |
 | `CF_PAGES_PROJECT` | variable | Pages project name. Deploys are skipped until this is set |
+| `API_URL` | variable | Backend base URL, e.g. `https://api.tomasagata.dev`. Built into the site, so rerun the Frontend workflow after changing it. Deploys fail until this is set |
 | `TURNSTILE_SITE_KEY` | variable | Cloudflare Turnstile sitekey for the fit check and contact form (see `backend/README.md`) |
 | `BACKEND_INGEST` | variable | `true` to re-embed on every run (off until the backend DB exists) |
 | `DATABASE_URL` | secret | Production Postgres URL (only with `BACKEND_INGEST`) |

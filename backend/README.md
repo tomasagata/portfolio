@@ -38,8 +38,9 @@ FastAPI service behind the fit check: it stores the career record as embeddings 
 
 The frontend calls this API at `VITE_API_URL` (default `http://localhost:8000`; see
 `frontend/.env.example`). The API only accepts browser requests from `CORS_ORIGINS`, a JSON list
-that defaults to `["http://localhost:5173"]`. In production set both, e.g.
-`CORS_ORIGINS='["https://tomasagata.dev"]'`.
+that defaults to `["http://localhost:5173"]`. In production set both: CI builds the site with
+`VITE_API_URL` taken from the `API_URL` repo variable (see the root `README.md`), and the backend
+needs the site's origin, e.g. `CORS_ORIGINS='["https://tomasagata.dev"]'`.
 
 ## Turnstile
 
