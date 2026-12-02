@@ -8,29 +8,36 @@ import './Navbar.css'
 
 /**
  * The "Check my fit" call to action. It has three states:
- * - on the fit pages: outlined and marked as the current page
- * - with an active role elsewhere: "Your fit report", showing the role
+ * - with an active role: "Your fit report", showing the role, and outlined
+ *   as the current page on the report itself
+ * - on the fit pages without one: outlined and marked as the current page
  * - otherwise: a filled orange pill with a notification dot
  */
 function FitButton({ onClick }: { onClick: () => void }) {
   const { pathname } = useLocation()
   const { activeRole } = useActiveRole()
 
+  if (activeRole) {
+    const current = pathname === '/fit/report'
+    return (
+      <Link
+        className={`fit-cta has-role${current ? ' is-current' : ''}`}
+        to="/fit/report"
+        aria-current={current ? 'page' : undefined}
+        onClick={onClick}
+      >
+        <Target />
+        Your fit report
+        <span className="fit-cta-role">{activeRole.role}</span>
+      </Link>
+    )
+  }
+
   if (pathname.startsWith('/fit')) {
     return (
       <Link className="fit-cta is-current" to="/fit" aria-current="page" onClick={onClick}>
         <Target />
         Check my fit
-      </Link>
-    )
-  }
-
-  if (activeRole) {
-    return (
-      <Link className="fit-cta has-role" to="/fit/report" onClick={onClick}>
-        <Target />
-        Your fit report
-        <span className="fit-cta-role">{activeRole.role}</span>
       </Link>
     )
   }

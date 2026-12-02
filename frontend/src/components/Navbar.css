@@ -204,6 +204,16 @@
     padding-right: 10px;
     box-shadow: 0 0 0 4px rgb(246 130 31 / 0.22);
   }
+
+  /* On the report itself: outlined like .is-current; 1px less padding for the border. */
+  &.is-current.has-role {
+    padding-right: 9px;
+    box-shadow: none;
+
+    .fit-cta-role {
+      background: rgb(246 130 31 / 0.2);
+    }
+  }
 }
 
 .fit-cta-dot {
