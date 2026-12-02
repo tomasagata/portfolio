@@ -5,6 +5,32 @@
 // doesn't have, or if a highlight points at a result id the job doesn't have. So adding a job to
 // the CV, or renaming or dropping a result, tells you which site copy to update.
 
+import {
+  siAnsible,
+  siC,
+  siClaude,
+  siDocker,
+  siFastapi,
+  siGithubactions,
+  siGitlab,
+  siGo,
+  siGrafana,
+  siHelm,
+  siHuawei,
+  siKubernetes,
+  siPostgresql,
+  siPrometheus,
+  siPython,
+  siTelegram,
+  siTerraform,
+} from 'simple-icons'
+
+/**
+ * A logo: a Simple Icons glyph (single SVG path on a 24-unit grid, drawn in its brand colour), or
+ * an image file, e.g. `import uvaLogo from '../assets/logos/uva.svg'` then `{ src: uvaLogo }`.
+ */
+export type Logo = { path: string; hex: string } | { src: string }
+
 export type Highlight = {
   /** The result id in jobs.yaml this shortens. */
   result: string
@@ -15,6 +41,10 @@ export type Highlight = {
 export type JobCopy = {
   /** Display name for cards and tables. */
   name: string
+  /** Company logo. Without one, `monogram` is shown. */
+  logo?: Logo
+  /** Two or three letters shown when there's no logo. */
+  monogram: string
   /** One line on what the job was, above "What I did". Falls back to the record's `about`. */
   blurb?: string
   /** Shown instead of the CV results, in this order. */
@@ -24,6 +54,7 @@ export type JobCopy = {
 export const jobCopy: Record<string, JobCopy> = {
   uva: {
     name: 'University of Amsterdam',
+    monogram: 'UvA',
     blurb: 'Leading Loom, an open-source project that brings VNF workloads natively to Kubernetes.',
     highlights: [
       {
@@ -38,6 +69,8 @@ export const jobCopy: Record<string, JobCopy> = {
   },
   huawei: {
     name: 'Huawei',
+    logo: siHuawei,
+    monogram: 'Hw',
     blurb: 'Helped Huawei Cloud customers design, migrate, cut costs and automate their infrastructure.',
     highlights: [
       {
@@ -49,6 +82,7 @@ export const jobCopy: Record<string, JobCopy> = {
   },
   efege: {
     name: 'Efege',
+    monogram: 'Ef',
     blurb: 'Built and ran a platform for remote monitoring of Windows and Linux machines.',
     highlights: [
       { result: 'efege-monitoring', text: 'Built the monitoring platform on Python/FastAPI, PostgreSQL and Telegram alerts' },
@@ -56,4 +90,25 @@ export const jobCopy: Record<string, JobCopy> = {
       { result: 'efege-gpu-controller', text: 'Built a GPU controller that auto-tunes memory clocks to prevent throttling' },
     ],
   },
+}
+
+/** Tool logos by the tool's name in jobs.yaml. Tools not listed keep their text mark. */
+export const toolLogos: Record<string, Logo> = {
+  Ansible: siAnsible,
+  C: siC,
+  'Claude Code': siClaude,
+  Docker: siDocker,
+  FastAPI: siFastapi,
+  'GitHub Actions': siGithubactions,
+  'GitLab CI': siGitlab,
+  Go: siGo,
+  Grafana: siGrafana,
+  Helm: siHelm,
+  'Huawei Cloud': siHuawei,
+  Kubernetes: siKubernetes,
+  PostgreSQL: siPostgresql,
+  Prometheus: siPrometheus,
+  Python: siPython,
+  Telegram: siTelegram,
+  Terraform: siTerraform,
 }

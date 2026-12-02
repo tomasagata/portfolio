@@ -113,13 +113,14 @@
   width: 60px;
   height: 60px;
   border-radius: 14px;
+  font-size: 17px;
 }
 
 .xp-logo.xp-logo-xl {
   width: 76px;
   height: 76px;
   border-radius: 18px;
-  font-size: 12px;
+  font-size: 21px;
 }
 
 .xp-mark.xp-mark-md {

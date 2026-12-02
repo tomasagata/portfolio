@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Award, Close, Degree, Download } from '../components/icons.tsx'
-import { areas, certs, current, degrees, initials, jobs, totals } from '../content/experience.ts'
+import { areas, certs, current, degrees, jobs, totals } from '../content/experience.ts'
+import { Brand } from './Brand.tsx'
 import { site } from '../site.ts'
 import { type Panel } from './panels.ts'
 import './ExperienceDialog.css'
@@ -76,9 +77,7 @@ function YearsPanel() {
           <article className="xp-job" key={i}>
             <div className="xp-job-head">
               <div className="xp-job-id">
-                <span className="xp-logo xp-logo-lg" aria-hidden="true">
-                  {initials(j.company)}
-                </span>
+                <Brand className="xp-logo xp-logo-lg" logo={j.logo} fallback={j.monogram} />
                 <div>
                   <h3>{j.company}</h3>
                   <div className="xp-job-role">{j.role}</div>
@@ -155,9 +154,7 @@ function CurrentPanel({ onTimeline }: { onTimeline: () => void }) {
     <div className="xp-split">
       <div className="xp-split-left xp-current-about">
         <div className="xp-job-id">
-          <span className="xp-logo xp-logo-xl" aria-hidden="true">
-            {initials(current.company)}
-          </span>
+          <Brand className="xp-logo xp-logo-xl" logo={current.logo} fallback={current.monogram} />
           <div>
             <div className="xp-current-company">{current.company}</div>
             <div className="xp-current-role">{current.role}</div>
@@ -202,7 +199,7 @@ function CurrentPanel({ onTimeline }: { onTimeline: () => void }) {
           <div className="xp-current-tools">
             {current.tools.map((t, i) => (
               <span className="xp-current-tool" key={i}>
-                <span className="xp-mark xp-mark-md">{t.mark}</span>
+                <Brand className="xp-mark xp-mark-md" logo={t.logo} fallback={t.mark} />
                 {t.name}
               </span>
             ))}
@@ -311,7 +308,7 @@ function StackPanel() {
               <tr key={i} className="xp-tool-row">
                 <th scope="row">
                   <span className="xp-tool-name">
-                    <span className="xp-mark xp-mark-sm">{t.mark}</span>
+                    <Brand className="xp-mark xp-mark-sm" logo={t.logo} fallback={t.mark} />
                     {t.name}
                   </span>
                 </th>

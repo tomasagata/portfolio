@@ -3,7 +3,7 @@
 // (which tools go in which area, their short marks) are written here.
 
 import { monthRange, monthYear, yearRange } from '../fit/format.ts'
-import { jobCopy, type JobCopy } from './presentation.ts'
+import { jobCopy, toolLogos, type JobCopy, type Logo } from './presentation.ts'
 import { record, shortDuration, yearsLabel, type RecordJob } from './record.ts'
 
 /* ---------- Presentation config ---------- */
@@ -84,7 +84,7 @@ function copyFor(job: RecordJob): JobCopy {
   return copy
 }
 
-export const markFor = (name: string) =>
+const markFor = (name: string) =>
   marks[name] ??
   (name.includes(' ')
     ? name
@@ -94,17 +94,15 @@ export const markFor = (name: string) =>
         .slice(0, 3)
     : name.slice(0, 2))
 
-/** Stand-in for a company logo: "University of Amsterdam" -> "UA". */
-export const initials = (company: string) =>
-  company
-    .split(/\s+/)
-    .filter((w) => /^[A-Z0-9]/.test(w))
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
+/** A tool's badge: its logo if there is one, its short mark otherwise. */
+export type ToolBadge = { name: string; mark: string; logo: Logo | null }
+
+const badge = (name: string): ToolBadge => ({ name, mark: markFor(name), logo: toolLogos[name] ?? null })
 
 export type Job = {
   company: string
+  logo: Logo | null
+  monogram: string
   role: string
   dates: string
   length: string
@@ -127,6 +125,8 @@ export const jobs: Job[] = record.jobs.map((j) => {
   const copy = copyFor(j)
   return {
     company: copy.name,
+    logo: copy.logo ?? null,
+    monogram: copy.monogram,
     role: j.role,
     dates: monthRange(j.start, j.end),
     length: shortDuration(j.months),
@@ -150,6 +150,8 @@ const nowCopy = copyFor(now)
 
 export const current = {
   company: nowCopy.name,
+  logo: nowCopy.logo ?? null,
+  monogram: nowCopy.monogram,
   role: now.role,
   location: now.location,
   since: now.current ? `Since ${monthYear(now.start)}` : monthRange(now.start, now.end),
@@ -164,7 +166,7 @@ export const current = {
   now: now.projects,
   /** Shown when there are no projects. */
   results: nowCopy.highlights.map((h) => h.text),
-  tools: now.stack.map((name) => ({ mark: markFor(name), name })),
+  tools: now.stack.map(badge),
 }
 
 export type Degree = { name: string; school: string; years: string; year: string; focus: string | null }
@@ -195,9 +197,7 @@ export const certs: Cert[] = record.certifications.map((c) => ({
   verifyUrl: c.verify_url,
 }))
 
-export type Tool = {
-  mark: string
-  name: string
+export type Tool = ToolBadge & {
   years: string
   months: number
   /** One entry per job, same order as `jobs`. */
@@ -217,8 +217,7 @@ function tool(name: string): Tool {
     )
   }
   return {
-    mark: markFor(name),
-    name,
+    ...badge(name),
     years: shortDuration(t.months),
     months: t.months,
     usedAt: record.jobs.map((j) => t.job_ids.includes(j.id)),

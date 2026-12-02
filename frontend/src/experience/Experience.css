@@ -122,11 +122,12 @@
   justify-content: center;
   width: 52px;
   height: 52px;
-  border: 1px dashed var(--dashed);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--chip);
-  color: var(--text-muted);
-  font-size: 11px;
+  color: var(--text);
+  font: 600 15px/1 var(--font-mono);
+  letter-spacing: -0.5px;
 }
 
 .xp-job-id {
@@ -142,11 +143,34 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1px dashed var(--dashed);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--text);
   font: 600 13px/1 var(--font-mono);
+}
+
+/* A real logo inside a .xp-logo or .xp-mark tile (see Brand.tsx), in its brand colour. Dark
+   brand colours would vanish on dark cards, so they're mixed toward white there. */
+.has-logo {
+  color: var(--brand, var(--text));
+
+  svg {
+    width: 56%;
+    height: 56%;
+  }
+
+  img {
+    width: 72%;
+    height: 72%;
+    object-fit: contain;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .has-logo {
+    color: color-mix(in oklab, var(--brand, var(--text)) 60%, white);
+  }
 }
 
 /* Years & companies */
@@ -370,11 +394,13 @@
   gap: 6px;
 }
 
+/* May use the grid gap on both sides, so names like "PostgreSQL" fit. */
 .xp-tool-label {
-  max-width: 100%;
+  max-width: calc(100% + 8px);
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11px;
+  letter-spacing: -0.2px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

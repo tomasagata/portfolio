@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { Link, useLocation, useNavigate, type MetaFunction } from 'react-router'
 import type { RouteHandle } from '../components/Layout.tsx'
 import { ArrowRight, Award, Degree, Expand } from '../components/icons.tsx'
-import { areas, certs, current, degrees, initials, jobs, topTools, totals } from '../content/experience.ts'
+import { areas, certs, current, degrees, jobs, topTools, totals } from '../content/experience.ts'
+import { Brand } from './Brand.tsx'
 import { pageMeta } from '../meta.ts'
 import { DownloadCv, ExperienceDialog } from './ExperienceDialog.tsx'
 import { isPanel, type Panel } from './panels.ts'
@@ -112,9 +113,7 @@ function Experience() {
             <div className="xp-bento-row">
               <Widget panel="current" label="CURRENT COMPANY" title="Current company" className="xp-current-card">
                 <div className="xp-job-id">
-                  <span className="xp-logo" aria-hidden="true">
-                    {initials(current.company)}
-                  </span>
+                  <Brand className="xp-logo" logo={current.logo} fallback={current.monogram} />
                   <div className="xp-min">
                     <div className="xp-card-company">{current.company}</div>
                     <div className="muted">{current.role}</div>
@@ -165,7 +164,7 @@ function Experience() {
               <div className="xp-tools">
                 {topTools.map((t, i) => (
                   <div className="xp-tool" key={i}>
-                    <span className="xp-mark">{t.mark}</span>
+                    <Brand className="xp-mark" logo={t.logo} fallback={t.mark} />
                     <span className="xp-tool-label">{t.name}</span>
                   </div>
                 ))}
