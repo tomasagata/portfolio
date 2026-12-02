@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.15"
 dependencies = [
     "fastapi[standard-no-fastapi-cloud-cli]>=0.165.0",
+    "httpx>=0.29.0",
     "langchain>=1.5.2",
     "langchain-google-genai>=4.5.3",
     "langchain-postgres>=0.0.19",

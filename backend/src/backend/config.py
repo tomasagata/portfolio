@@ -50,6 +50,10 @@ class Settings(BaseSettings):
     # Origins allowed to call the API from a browser.
     cors_origins: list[str] = ["http://localhost:5173"]
 
+    # Cloudflare Turnstile secret for the widget the site uses. Unset means the fit check and the
+    # contact form refuse every request. Local dev: the always-pass test secret in .env.example.
+    turnstile_secret_key: SecretStr = SecretStr("")
+
 
 @cache
 def get_settings() -> Settings:

@@ -9,7 +9,7 @@ from langchain_core.exceptions import ModelAPIError
 from sqlalchemy import delete
 from sqlalchemy.exc import OperationalError
 
-from backend.api import rate_limit
+from backend.api import rate_limit, turnstile
 from backend.api.app import app
 from backend.api.routes import fit as fit_route
 from backend.config import get_settings
@@ -43,10 +43,16 @@ REPORT = FitReport(
 )
 
 
+# The fake Turnstile check passes this token and rejects anything else.
+GOOD_TOKEN = "good-token"
+
+
 @pytest.fixture
 def client(monkeypatch):
+    monkeypatch.setattr(turnstile, "verify_token", lambda token, action, ip: token == GOOD_TOKEN)
     try:
-        with TestClient(app) as client:  # runs startup, which creates the tables
+        # Startup creates the tables.
+        with TestClient(app, headers={turnstile.HEADER: GOOD_TOKEN}) as client:
             rate_limit.reset()
             monkeypatch.setattr(
                 fit_route,
@@ -102,3 +108,17 @@ def test_fit_checks_are_rate_limited_per_ip(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "fit_checks_per_hour", 2)
     codes = [client.post("/fit", json={"job_description": JD}).status_code for _ in range(3)]
     assert codes == [200, 200, 429]
+
+
+def test_fit_check_needs_a_turnstile_token(client):
+    missing = client.post("/fit", json={"job_description": JD}, headers={turnstile.HEADER: ""})
+    assert missing.status_code == 403
+    bad = client.post("/fit", json={"job_description": JD}, headers={turnstile.HEADER: "bot"})
+    assert bad.status_code == 403
+
+
+def test_failed_turnstile_checks_dont_use_up_the_rate_limit(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "fit_checks_per_hour", 1)
+    for _ in range(3):
+        client.post("/fit", json={"job_description": JD}, headers={turnstile.HEADER: "bot"})
+    assert client.post("/fit", json={"job_description": JD}).status_code == 200

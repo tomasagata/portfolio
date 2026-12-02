@@ -8,6 +8,7 @@ from langchain_core.exceptions import (
 from pydantic import BaseModel, Field
 
 from backend.api.rate_limit import limit_fit_checks
+from backend.api.turnstile import require_turnstile
 from backend.fit.pipeline import MAX_JOB_DESCRIPTION_CHARS, run_fit_check
 from backend.fit.schemas import FitReport
 from backend.reports import save_report
@@ -33,7 +34,8 @@ class FitResponse(BaseModel):
     report: FitReport
 
 
-@router.post("/fit", dependencies=[Depends(limit_fit_checks)])
+# Turnstile first, so requests that fail it don't count against the rate limit.
+@router.post("/fit", dependencies=[Depends(require_turnstile("fit")), Depends(limit_fit_checks)])
 def create_fit_report(body: FitRequest) -> FitResponse:
     """Run the fit check on a job description and save it under a new share slug.
 
