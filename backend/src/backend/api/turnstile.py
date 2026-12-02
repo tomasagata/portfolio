@@ -37,7 +37,13 @@ def verify_token(token: str, action: str, remote_ip: str | None) -> bool:
         result = response.json()
     except (httpx.HTTPError, ValueError) as e:
         raise HTTPException(status_code=503, detail=UNAVAILABLE) from e
-    return result.get("success") is True and result.get("action") == action
+    if result.get("success") is not True:
+        return False
+    # Cloudflare's test secrets (local dev) pass every token and report no action; they're marked
+    # in the metadata. Real secrets always report the action the widget was rendered with.
+    if (result.get("metadata") or {}).get("result_with_testing_key") is True:
+        return True
+    return result.get("action") == action
 
 
 def require_turnstile(action: str) -> Callable[..., None]:

@@ -45,6 +45,12 @@ def test_a_token_from_another_form_is_rejected(siteverify):
     assert not turnstile.verify_token("t", "fit", None)
 
 
+def test_test_keys_pass_without_an_action(siteverify):
+    # What Siteverify answers for Cloudflare's always-pass test secret.
+    siteverify["reply"] = {"success": True, "metadata": {"result_with_testing_key": True}}
+    assert turnstile.verify_token("t", "fit", None)
+
+
 def test_unreachable_cloudflare_is_a_503(siteverify):
     siteverify["reply"] = httpx.ConnectError("down")
     with pytest.raises(HTTPException) as e:
