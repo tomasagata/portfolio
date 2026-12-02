@@ -1,0 +1,64 @@
+# Push backend or career-record changes and this checks them:
+#   test:    lint and test the backend (the tests load record/*.yaml, so a bad record fails here)
+#   ingest:  re-embed changed record chunks for the fit check  (once BACKEND_INGEST is 'true')
+# Pull requests run the tests only.
+
+name: Backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - backend/**
+      - record/**
+      - .github/workflows/backend.yml
+  pull_request:
+    paths:
+      - backend/**
+      - record/**
+      - .github/workflows/backend.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Lint and test (validates the record)
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run ruff check
+          uv run pytest
+
+  ingest:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.BACKEND_INGEST == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Embed new and changed record chunks
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: uv run backend ingest
