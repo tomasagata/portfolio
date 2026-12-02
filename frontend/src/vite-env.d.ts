@@ -6,3 +6,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+/** The month the site was built, "YYYY-MM" (vite.config.ts). */
+declare const __BUILD_MONTH__: string

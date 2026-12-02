@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { Logo } from '../content/presentation.ts'
+import type { Logo } from '../content/experience.ts'
 
 /**
  * A logo tile for a company or tool: the logo when there is one, `fallback` text otherwise.

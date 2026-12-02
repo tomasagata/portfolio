@@ -1,30 +1,22 @@
 // Single place to edit the site's identity, navigation and footer links.
-// Name, contact details, tagline and intro come from the career record (record/);
-// page copy lives in src/content/.
-
-import { record, yearsLabel } from './content/record.ts'
-
-const { profile } = record
-const latest = record.jobs.find((j) => j.current) ?? record.jobs[0]
-const article = /^[aeiou]/i.test(profile.headline) ? 'an' : 'a'
+// Page copy lives in src/content/.
 
 export const site = {
-  name: profile.name,
+  name: 'Tomas Agata',
   wordmark: 'tomas.agata',
-  tagline: profile.tagline,
+  tagline: 'Engineer. Builder. Shipping things that work.',
   intro:
-    `I'm ${article} ${profile.headline.toLowerCase()} with ${yearsLabel(record.totals.months)} years of ` +
-    `professional experience, ${latest.current ? 'currently' : 'most recently'} ${latest.role} at ` +
-    `${latest.company}. I like owning work end to end, from the data model to the deploy. ` +
-    `Based in ${profile.city}.`,
-  description: `Portfolio of ${profile.name}: experience, achievements and live projects.`,
+    "I'm a software engineer with 5+ years of professional experience, currently Lead Software " +
+    'Engineer at the University of Amsterdam. I like owning work end to end, from the data model ' +
+    'to the deploy. Based in Buenos Aires, Argentina.',
+  description: 'Portfolio of Tomas Agata: experience, achievements and live projects.',
   url: 'https://tomasagata.dev',
-  email: profile.email,
+  email: 'tomas@tomasagata.dev',
   appsUrl: 'https://apps.tomasagata.dev',
   appsLabel: 'Live apps',
-  githubUrl: `https://${profile.github ?? 'github.com/tomasagata'}`,
-  linkedinUrl: `https://www.${profile.linkedin.replace(/^(https?:\/\/)?(www\.)?/, '').replace(/\/?$/, '/')}`,
-  /** Rendered from the record at build time (cv/cv.typ). */
+  githubUrl: 'https://github.com/tomasagata',
+  linkedinUrl: 'https://www.linkedin.com/in/tomasagata/',
+  /** public/cv.pdf, replaced by hand when the CV changes. */
   cvUrl: '/cv.pdf',
   replyTime: 'I usually reply within one business day.',
 }

@@ -61,7 +61,7 @@ function YearsPanel() {
             >
               <span className="xp-rail-n">{pad(i + 1)}</span>
               <span className="xp-rail-text">
-                <span className="xp-rail-company">{j.company}</span>
+                <span className="xp-rail-company">{j.short}</span>
                 <span>
                   {j.dates} · {j.length}
                 </span>
@@ -289,7 +289,7 @@ function StackPanel() {
             {jobs.map((j, i) => (
               <th scope="col" key={i} className="xp-th-job">
                 <span>{pad(i + 1)}</span>
-                {j.company}
+                {j.short}
               </th>
             ))}
             <th scope="col" className="xp-th-label xp-right">

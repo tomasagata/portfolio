@@ -96,7 +96,7 @@ function Experience() {
                   <span className="xp-num">{String(i + 1).padStart(2, '0')}</span>
                   <div className="xp-bar-main">
                     <div className="xp-bar-label">
-                      <span className="xp-bar-company">{j.company}</span>
+                      <span className="xp-bar-company">{j.short}</span>
                       <span className="mono muted">{j.dates}</span>
                     </div>
                     <div className="xp-bar-track">
@@ -131,7 +131,7 @@ function Experience() {
                     <div className="xp-cred-line" key={i}>
                       <Degree size={22} />
                       <div className="xp-min">
-                        <strong>{d.name}</strong>
+                        <strong>{d.short}</strong>
                         <span>
                           {d.school} · {d.year}
                         </span>
