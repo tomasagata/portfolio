@@ -51,7 +51,7 @@ export type FitReport = {
 
 export type SavedReport = { slug: string; created_at: string; report: FitReport }
 
-const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
 
 /** A failed request, with a message that can be shown to the visitor as is. */
 export class ApiError extends Error {
