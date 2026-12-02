@@ -56,18 +56,6 @@ def fit(path: str, as_json: bool, verbose: bool) -> None:
         print(f"  {role.title}, {role.company}: {len(role.bullets)} bullets")
 
 
-def export_site(out: str) -> None:
-    from pathlib import Path
-
-    from backend.record.export import write_export
-
-    data = write_export(Path(out))
-    print(
-        f"Wrote {out}: {len(data['jobs'])} jobs, {len(data['tools'])} tools, "
-        f"{data['totals']['duration']} total"
-    )
-
-
 def serve(reload: bool) -> None:
     import uvicorn
 
@@ -92,10 +80,6 @@ def main() -> None:
     fit_cmd.add_argument("path", help="text file with the job description, or - for stdin")
     fit_cmd.add_argument("--json", action="store_true", help="print the API response")
     fit_cmd.add_argument("--verbose", action="store_true", help="show what retrieval found")
-    export_cmd = commands.add_parser(
-        "export-site", help="write the record as JSON for the site and the PDF CV"
-    )
-    export_cmd.add_argument("out", help="path of the JSON file to write")
     serve_cmd = commands.add_parser("serve", help="run the API on localhost:8000")
     serve_cmd.add_argument("--reload", action="store_true", help="restart on code changes")
 
@@ -109,7 +93,5 @@ def main() -> None:
             search(args.query, args.k, args.kind)
         case "fit":
             fit(args.path, args.json, args.verbose)
-        case "export-site":
-            export_site(args.out)
         case "serve":
             serve(args.reload)

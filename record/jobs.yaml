@@ -9,11 +9,9 @@
 # `soft_skills` in profile.yaml. They're embedded the same way, so the fit report can cite the
 # result for vague requirements like "leadership skills". They're not shown anywhere.
 #
-# Optional fields, shown on the site's experience page when present:
-#   about: what the company does, in one or two lines (embedded)
-#   summary: what you did there, in two or three sentences (embedded)
-#   team / reports_to / scope: facts on the current-role card
-#   projects: [{title, body, status}] on the current-role card ("what I'm working on")
+# Optional fields, embedded with the job for the fit check when present:
+#   about: what the company does, in one or two lines
+#   summary: what you did there, in two or three sentences
 
 - id: uva
   company: University of Amsterdam

@@ -1,13 +1,13 @@
 # Who I am, education and skills. Contact fields are shown on the resume but never embedded,
 # so the chat can't be asked to read them out.
 #
-# This file and jobs.yaml are the CV: pushing a change to main rebuilds the site (home intro,
-# experience page, cv.pdf) and, once enabled, re-embeds the record for the backend.
+# This file and jobs.yaml are the CV the backend reads for fit checks, fit reports and resume
+# tailoring. The site's pages are written separately (frontend/src/content/), so update both
+# when something changes. Pushing a change runs the backend tests and, once enabled, re-embeds
+# the record.
 
 name: Tomas Agata
 headline: Software Engineer
-# One line under the name on the home page and in the footer.
-tagline: Engineer. Builder. Shipping things that work.
 city: Buenos Aires, Argentina
 email: tomas@tomasagata.dev
 linkedin: linkedin.com/in/tomasagata

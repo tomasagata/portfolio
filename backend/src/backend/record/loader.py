@@ -34,14 +34,6 @@ class Result(BaseModel):
 YearMonth = Annotated[str, StringConstraints(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")]
 
 
-class Project(BaseModel):
-    """Something in progress or recently shipped at the current job (site only, not embedded)."""
-
-    title: str
-    body: str
-    status: str
-
-
 class Job(BaseModel):
     id: str
     company: str
@@ -55,11 +47,6 @@ class Job(BaseModel):
     about: str | None = None
     # What I did there, in two or three sentences.
     summary: str | None = None
-    # Shown on the site's current-role card; not embedded.
-    team: str | None = None
-    reports_to: str | None = None
-    scope: str | None = None
-    projects: list[Project] = []
 
     @model_validator(mode="after")
     def results_use_stack_tools(self) -> Job:
@@ -105,8 +92,6 @@ class SkillGroup(BaseModel):
 class Profile(BaseModel):
     name: str
     headline: str
-    # One line under the name on the home page.
-    tagline: str
     city: str
     email: str
     linkedin: str
