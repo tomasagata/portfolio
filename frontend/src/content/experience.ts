@@ -96,7 +96,7 @@ export const jobs: Job[] = record.jobs.map((j) => ({
   current: j.current,
   about: j.about,
   summary: j.summary,
-  results: j.results,
+  results: j.results.map((r) => r.text),
   stack: j.stack,
 }))
 
@@ -123,7 +123,7 @@ export const current = {
   ].filter((f): f is { k: string; v: string } => Boolean(f.v)),
   now: now.projects,
   /** Shown when there are no projects. */
-  results: now.results,
+  results: now.results.map((r) => r.text),
   tools: now.stack.map((name) => ({ mark: markFor(name), name })),
 }
 

@@ -3,6 +3,8 @@
 
 import data from './record.generated.json'
 
+export type RecordResult = { id: string; text: string }
+
 export type RecordProject = { title: string; body: string; status: string }
 
 export type RecordJob = {
@@ -15,7 +17,7 @@ export type RecordJob = {
   /** YYYY-MM, or null for the current job */
   end: string | null
   stack: string[]
-  results: string[]
+  results: RecordResult[]
   about: string | null
   summary: string | null
   team: string | null

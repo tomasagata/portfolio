@@ -30,7 +30,7 @@ def export_site(record: Record, today: date) -> dict[str, Any]:
         jobs.append(
             {
                 **job.model_dump(exclude={"results"}),
-                "results": [r.text for r in job.results],
+                "results": [{"id": r.id, "text": r.text} for r in job.results],
                 "current": job.end is None,
                 "months": months,
                 "duration": format_months(months),

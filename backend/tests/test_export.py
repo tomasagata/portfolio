@@ -14,7 +14,8 @@ def test_jobs_carry_durations_and_current_flag():
     assert uva["current"] is True
     assert uva["months"] == 21
     assert uva["duration"] == "1 year 9 months"
-    assert all(isinstance(r, str) for r in uva["results"])
+    assert uva["results"][0] == {"id": "uva-loom", "text": uva["results"][0]["text"]}
+    assert all(set(r) == {"id", "text"} for r in uva["results"])
     assert [j["current"] for j in DATA["jobs"][1:]] == [False] * (len(DATA["jobs"]) - 1)
 
 

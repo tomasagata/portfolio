@@ -77,7 +77,7 @@
       par(job.summary)
     }
     v(-0.2em)
-    list(..job.results)
+    list(..job.results.map(r => r.text))
     v(-0.2em)
     text(size: 9pt, fill: muted)[_Stack:_ #job.stack.join(", ")]
   })
