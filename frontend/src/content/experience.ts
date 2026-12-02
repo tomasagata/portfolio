@@ -1,9 +1,10 @@
 // What /experience shows, built from the career record (./record.ts). Facts come from the YAML;
-// only the presentation choices below (which tools go in which area, their short marks) are
-// written here.
+// the wording for each job comes from ./presentation.ts, and the presentation choices below
+// (which tools go in which area, their short marks) are written here.
 
 import { monthRange, monthYear, yearRange } from '../fit/format.ts'
-import { record, shortDuration, yearsLabel } from './record.ts'
+import { jobCopy, type JobCopy } from './presentation.ts'
+import { record, shortDuration, yearsLabel, type RecordJob } from './record.ts'
 
 /* ---------- Presentation config ---------- */
 
@@ -49,6 +50,40 @@ const areaConfig = [
 
 /* ---------- Built from the record ---------- */
 
+/** Prerendering reports only "500" for a thrown error, so print the reason for the build log. */
+function fail(message: string): never {
+  console.error(message)
+  throw new Error(message)
+}
+
+const recordIds = new Set(record.jobs.map((j) => j.id))
+for (const id of Object.keys(jobCopy)) {
+  if (!recordIds.has(id)) {
+    fail(`content/presentation.ts has copy for job "${id}", which backend/data/record/jobs.yaml doesn't have.`)
+  }
+}
+
+/** The site copy for a job, checked against the job's results in the record. */
+function copyFor(job: RecordJob): JobCopy {
+  const copy = jobCopy[job.id]
+  if (!copy) {
+    fail(
+      `Job "${job.id}" (${job.company}) in backend/data/record/jobs.yaml has no entry in ` +
+        `content/presentation.ts. Add its display name and highlights there.`,
+    )
+  }
+  const resultIds = new Set(job.results.map((r) => r.id))
+  for (const h of copy.highlights) {
+    if (!resultIds.has(h.result)) {
+      fail(
+        `content/presentation.ts: a "${job.id}" highlight points at result "${h.result}", which that job ` +
+          `in backend/data/record/jobs.yaml doesn't have. Its results: ${[...resultIds].join(', ')}`,
+      )
+    }
+  }
+  return copy
+}
+
 export const markFor = (name: string) =>
   marks[name] ??
   (name.includes(' ')
@@ -76,10 +111,11 @@ export type Job = {
   /** Bar width on the Years card, relative to the longest stint. */
   bar: string
   current: boolean
-  /** What the company does. */
+  /** One line on what the job was. */
   about: string | null
   /** What I did there. */
   summary: string | null
+  /** Short site versions of the CV results. */
   results: string[]
   stack: string[]
 }
@@ -87,18 +123,21 @@ export type Job = {
 const longest = Math.max(1, ...record.jobs.map((j) => j.months))
 
 /** Newest first. */
-export const jobs: Job[] = record.jobs.map((j) => ({
-  company: j.company,
-  role: j.role,
-  dates: monthRange(j.start, j.end),
-  length: shortDuration(j.months),
-  bar: `${Math.max(6, Math.round((j.months / longest) * 100))}%`,
-  current: j.current,
-  about: j.about,
-  summary: j.summary,
-  results: j.results.map((r) => r.text),
-  stack: j.stack,
-}))
+export const jobs: Job[] = record.jobs.map((j) => {
+  const copy = copyFor(j)
+  return {
+    company: copy.name,
+    role: j.role,
+    dates: monthRange(j.start, j.end),
+    length: shortDuration(j.months),
+    bar: `${Math.max(6, Math.round((j.months / longest) * 100))}%`,
+    current: j.current,
+    about: copy.blurb ?? j.about,
+    summary: j.summary,
+    results: copy.highlights.map((h) => h.text),
+    stack: j.stack,
+  }
+})
 
 export const totals = {
   years: yearsLabel(record.totals.months),
@@ -107,14 +146,15 @@ export const totals = {
 
 /** The current job, or the latest one if there's no current job. */
 const now = record.jobs.find((j) => j.current) ?? record.jobs[0]
+const nowCopy = copyFor(now)
 
 export const current = {
-  company: now.company,
+  company: nowCopy.name,
   role: now.role,
   location: now.location,
   since: now.current ? `Since ${monthYear(now.start)}` : monthRange(now.start, now.end),
   tenure: shortDuration(now.months),
-  about: now.about ?? now.summary,
+  about: nowCopy.blurb ?? now.about ?? now.summary,
   facts: [
     { k: 'TEAM', v: now.team },
     { k: 'REPORTS TO', v: now.reports_to },
@@ -123,7 +163,7 @@ export const current = {
   ].filter((f): f is { k: string; v: string } => Boolean(f.v)),
   now: now.projects,
   /** Shown when there are no projects. */
-  results: now.results.map((r) => r.text),
+  results: nowCopy.highlights.map((h) => h.text),
   tools: now.stack.map((name) => ({ mark: markFor(name), name })),
 }
 
@@ -171,12 +211,10 @@ const toolsByName = new Map(record.tools.map((t) => [t.name, t]))
 function tool(name: string): Tool {
   const t = toolsByName.get(name)
   if (!t) {
-    const message =
+    fail(
       `content/experience.ts lists "${name}", which no job's stack in backend/data/record/jobs.yaml has. ` +
-      `Known tools: ${[...toolsByName.keys()].join(', ')}`
-    // Prerendering reports only "500" for a thrown error, so print the reason for the build log.
-    console.error(message)
-    throw new Error(message)
+        `Known tools: ${[...toolsByName.keys()].join(', ')}`,
+    )
   }
   return {
     mark: markFor(name),
