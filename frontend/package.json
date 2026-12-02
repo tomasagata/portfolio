@@ -4,11 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "record": "uv run --project ../backend backend export-site src/content/record.generated.json",
-    "cv": "typst compile --ignore-system-fonts --root .. ../cv/cv.typ public/cv.pdf",
-    "predev": "npm run record",
     "dev": "react-router dev",
-    "prebuild": "npm run record && npm run cv",
     "build": "tsc -b && react-router build",
     "lint": "oxlint",
     "preview": "vite preview --outDir build/client"

@@ -29,7 +29,3 @@ dist-ssr
 # React Router
 build
 .react-router/
-
-# Generated from record/ by `npm run record` and `npm run cv`
-src/content/record.generated.json
-public/cv.pdf
