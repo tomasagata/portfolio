@@ -1,4 +1,4 @@
-// The career record (backend/data/record/*.yaml), exported by `backend export-site` before every
+// The career record (record/*.yaml), exported by `backend export-site` before every
 // dev and build run (see package.json). Edit the YAML, not the generated JSON.
 
 import data from './record.generated.json'

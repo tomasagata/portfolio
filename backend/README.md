@@ -14,7 +14,7 @@ FastAPI service behind the fit check: it stores the career record as embeddings 
 | Command | What it does |
 |---|---|
 | `uv run backend check` | Database and pgvector check |
-| `uv run backend ingest [--rebuild]` | Embed the career record (`data/record/*.yaml`) |
+| `uv run backend ingest [--rebuild]` | Embed the career record (`record/*.yaml` at the repo root) |
 | `uv run backend export-site out.json` | Write the record as JSON for the site and the PDF CV (the frontend build runs this) |
 | `uv run backend search "query"` | Show the record chunks closest to a query |
 | `uv run backend fit path/to/jd.md` | Run a fit check from the command line |

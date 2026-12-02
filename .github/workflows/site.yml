@@ -1,4 +1,4 @@
-# Edit backend/data/record/*.yaml, push to main, and this rebuilds and deploys the site:
+# Edit record/*.yaml, push to main, and this rebuilds and deploys the site:
 #   build:   validate the record (backend tests), export it, render cv.pdf, build the frontend
 #   deploy:  upload the static site to Cloudflare Pages      (once CF_PAGES_PROJECT is set)
 #   ingest:  re-embed changed record chunks for the backend  (once BACKEND_INGEST is 'true')
@@ -11,12 +11,14 @@ on:
   push:
     branches: [main]
     paths:
+      - record/**
       - backend/**
       - frontend/**
       - cv/**
       - .github/workflows/site.yml
   pull_request:
     paths:
+      - record/**
       - backend/**
       - frontend/**
       - cv/**

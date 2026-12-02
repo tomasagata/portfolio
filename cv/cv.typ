@@ -1,7 +1,7 @@
 // The PDF CV, rendered from the career record at build time:
 //   cd frontend && npm run cv      (writes frontend/public/cv.pdf)
 // The data is the JSON written by `backend export-site` (npm run record), so edit
-// backend/data/record/*.yaml, not this file. This file is only the layout.
+// record/*.yaml, not this file. This file is only the layout.
 
 #let record = json("/frontend/src/content/record.generated.json")
 #let profile = record.profile

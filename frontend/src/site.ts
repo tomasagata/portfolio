@@ -1,5 +1,5 @@
 // Single place to edit the site's identity, navigation and footer links.
-// Name, contact details, tagline and intro come from the career record (backend/data/record/);
+// Name, contact details, tagline and intro come from the career record (record/);
 // page copy lives in src/content/.
 
 import { record, yearsLabel } from './content/record.ts'

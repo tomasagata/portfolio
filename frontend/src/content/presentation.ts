@@ -1,4 +1,4 @@
-// How each job reads on the site. The career record (backend/data/record/jobs.yaml) holds the
+// How each job reads on the site. The career record (record/jobs.yaml) holds the
 // facts and the full CV wording; this file holds the shorter site versions, keyed by job `id`.
 //
 // The build fails if a job in the record has no entry here, if an entry names a job the record

@@ -59,7 +59,7 @@ function fail(message: string): never {
 const recordIds = new Set(record.jobs.map((j) => j.id))
 for (const id of Object.keys(jobCopy)) {
   if (!recordIds.has(id)) {
-    fail(`content/presentation.ts has copy for job "${id}", which backend/data/record/jobs.yaml doesn't have.`)
+    fail(`content/presentation.ts has copy for job "${id}", which record/jobs.yaml doesn't have.`)
   }
 }
 
@@ -68,7 +68,7 @@ function copyFor(job: RecordJob): JobCopy {
   const copy = jobCopy[job.id]
   if (!copy) {
     fail(
-      `Job "${job.id}" (${job.company}) in backend/data/record/jobs.yaml has no entry in ` +
+      `Job "${job.id}" (${job.company}) in record/jobs.yaml has no entry in ` +
         `content/presentation.ts. Add its display name and highlights there.`,
     )
   }
@@ -77,7 +77,7 @@ function copyFor(job: RecordJob): JobCopy {
     if (!resultIds.has(h.result)) {
       fail(
         `content/presentation.ts: a "${job.id}" highlight points at result "${h.result}", which that job ` +
-          `in backend/data/record/jobs.yaml doesn't have. Its results: ${[...resultIds].join(', ')}`,
+          `in record/jobs.yaml doesn't have. Its results: ${[...resultIds].join(', ')}`,
       )
     }
   }
@@ -212,7 +212,7 @@ function tool(name: string): Tool {
   const t = toolsByName.get(name)
   if (!t) {
     fail(
-      `content/experience.ts lists "${name}", which no job's stack in backend/data/record/jobs.yaml has. ` +
+      `content/experience.ts lists "${name}", which no job's stack in record/jobs.yaml has. ` +
         `Known tools: ${[...toolsByName.keys()].join(', ')}`,
     )
   }

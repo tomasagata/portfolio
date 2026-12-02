@@ -2,15 +2,13 @@
 report could point at the wrong bullet."""
 
 from collections import Counter
-from pathlib import Path
 
 import pytest
 import yaml
 from pydantic import ValidationError
 
+from backend.record.loader import RECORD_DIR as RECORD
 from backend.record.loader import Job, Record, Result, load_record
-
-RECORD = Path(__file__).parent.parent / "data" / "record"
 
 
 def load(name: str):

@@ -1,6 +1,7 @@
 """Settings read from environment variables or backend/.env."""
 
 from functools import cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import SecretStr
@@ -41,6 +42,10 @@ class Settings(BaseSettings):
 
     # Stay under the free tier's requests-per-minute limit.
     llm_requests_per_minute: int = 10
+
+    # Where the career record's YAML lives. Unset means the repo's record/ folder; set it when the
+    # backend runs without the rest of the repo.
+    record_dir: Path | None = None
 
     # Origins allowed to call the API from a browser.
     cors_origins: list[str] = ["http://localhost:5173"]

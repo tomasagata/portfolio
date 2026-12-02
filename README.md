@@ -1,7 +1,7 @@
 # tomasagata.dev
 
 Portfolio site (`frontend/`, static, Cloudflare Pages) and fit-check API (`backend/`, FastAPI +
-Postgres). Both run from one career record: `backend/data/record/*.yaml`.
+Postgres). Both run from one career record: `record/*.yaml`.
 
 ## Updating the CV
 

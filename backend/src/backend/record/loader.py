@@ -1,4 +1,4 @@
-"""Load the career record (data/record/*.yaml) and split it into chunks for embedding.
+"""Load the career record (record/*.yaml at the repo root) and split it into chunks for embedding.
 
 Chunks follow the record's structure instead of fixed-size text windows: one chunk per result
 bullet, one per job overview, skill group, degree and app. Each chunk is one piece of evidence
@@ -14,7 +14,10 @@ import yaml
 from langchain_core.documents import Document
 from pydantic import BaseModel, StringConstraints, model_validator
 
-RECORD_DIR = Path(__file__).resolve().parents[3] / "data" / "record"
+from backend.config import get_settings
+
+# The repo-root record/ folder. Set RECORD_DIR to read it from somewhere else.
+RECORD_DIR = Path(__file__).resolve().parents[4] / "record"
 
 
 class Result(BaseModel):
@@ -149,7 +152,9 @@ class Record(BaseModel):
         return self
 
 
-def load_record(directory: Path = RECORD_DIR) -> Record:
+def load_record(directory: Path | None = None) -> Record:
+    directory = directory or get_settings().record_dir or RECORD_DIR
+
     def read(name: str):
         return yaml.safe_load((directory / name).read_text())
 
