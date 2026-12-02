@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.api.routes import fit, reports
+from backend.api.routes import contact, fit, reports
 from backend.api.turnstile import HEADER
 from backend.config import get_settings
 from backend.reports import ensure_tables
@@ -25,6 +25,7 @@ app.add_middleware(
     allow_headers=["Content-Type", HEADER],
 )
 
+app.include_router(contact.router)
 app.include_router(fit.router)
 app.include_router(reports.router)
 

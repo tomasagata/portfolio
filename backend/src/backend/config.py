@@ -54,6 +54,21 @@ class Settings(BaseSettings):
     # contact form refuse every request. Local dev: the always-pass test secret in .env.example.
     turnstile_secret_key: SecretStr = SecretStr("")
 
+    # Cloudflare Email Service (REST API) for the contact form. The token needs Email Sending: Edit.
+    cloudflare_account_id: str = ""
+    cloudflare_email_token: SecretStr = SecretStr("")
+    # Where contact messages go, and who they come from (a domain onboarded for Email Sending).
+    contact_to: str = "contact@tomasagata.dev"
+    contact_from: str = "noreply@tomasagata.dev"
+    contact_from_name: str = "tomasagata.dev contact form"
+    # Base URL of the site, for fit report links in contact emails.
+    site_url: str = "https://tomasagata.dev"
+
+    # Contact emails sent per minute across all visitors: a hard cap on what the form can send.
+    contact_emails_per_minute: int = 2
+    # Contact messages allowed per client IP in any rolling hour.
+    contact_messages_per_ip_per_hour: int = 3
+
 
 @cache
 def get_settings() -> Settings:

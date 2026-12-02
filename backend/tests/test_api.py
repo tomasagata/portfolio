@@ -11,10 +11,12 @@ from sqlalchemy.exc import OperationalError
 
 from backend.api import rate_limit, turnstile
 from backend.api.app import app
+from backend.api.routes import contact as contact_route
 from backend.api.routes import fit as fit_route
 from backend.config import get_settings
 from backend.db import get_engine
 from backend.fit.schemas import FitReport, RequirementResult, TailoredResume
+from backend.mail import MailError
 from backend.reports import reports
 
 COMPANY = "Acme Test Co"
@@ -48,7 +50,19 @@ GOOD_TOKEN = "good-token"
 
 
 @pytest.fixture
-def client(monkeypatch):
+def sent(monkeypatch):
+    """Contact emails "sent" during the test, as (subject, text, reply_to)."""
+    emails = []
+    monkeypatch.setattr(
+        contact_route,
+        "send_email",
+        lambda subject, text, reply_to: emails.append((subject, text, reply_to)),
+    )
+    return emails
+
+
+@pytest.fixture
+def client(monkeypatch, sent):
     monkeypatch.setattr(turnstile, "verify_token", lambda token, action, ip: token == GOOD_TOKEN)
     try:
         # Startup creates the tables.
@@ -122,3 +136,68 @@ def test_failed_turnstile_checks_dont_use_up_the_rate_limit(client, monkeypatch)
     for _ in range(3):
         client.post("/fit", json={"job_description": JD}, headers={turnstile.HEADER: "bot"})
     assert client.post("/fit", json={"job_description": JD}).status_code == 200
+
+
+MESSAGE = {
+    "topic": "role",
+    "name": "Jane Smith",
+    "email": "jane@example.com",
+    "company": "Acme",
+    "message": "Hi Tomas, I'd like to talk about a role on my team.",
+}
+
+
+def test_contact_message_is_emailed_with_reply_to_the_visitor(client, sent):
+    response = client.post("/contact", json={**MESSAGE, "report_slug": "Ab-2C_34"})
+    assert response.status_code == 200
+    assert response.json() == {"status": "sent"}
+    [(subject, text, reply_to)] = sent
+    assert subject == "[Role opportunity] Jane Smith (Acme)"
+    assert reply_to == "jane@example.com"
+    assert f"{get_settings().site_url}/r/Ab-2C_34" in text
+    assert text.endswith(MESSAGE["message"] + "\n")
+
+
+def test_line_breaks_stay_out_of_the_subject(client, sent):
+    client.post("/contact", json={**MESSAGE, "name": "Jane\r\nBcc: x@example.com"})
+    [(subject, _, _)] = sent
+    assert "\n" not in subject and "\r" not in subject
+
+
+def test_contact_needs_a_turnstile_token(client, sent):
+    response = client.post("/contact", json=MESSAGE, headers={turnstile.HEADER: "bot"})
+    assert response.status_code == 403
+    assert sent == []
+
+
+def test_contact_fields_are_checked(client, sent):
+    for bad in (
+        {"email": "not-an-email"},
+        {"topic": "spam"},
+        {"message": ""},
+        {"message": "x" * 5001},
+        {"report_slug": "../../etc"},
+    ):
+        assert client.post("/contact", json={**MESSAGE, **bad}).status_code == 422
+    assert sent == []
+
+
+def test_contact_is_capped_per_minute_for_everyone(client, sent, monkeypatch):
+    monkeypatch.setattr(get_settings(), "contact_messages_per_ip_per_hour", 100)
+    codes = [client.post("/contact", json=MESSAGE).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+    assert len(sent) == 2
+
+
+def test_contact_is_limited_per_ip(client, sent, monkeypatch):
+    monkeypatch.setattr(get_settings(), "contact_messages_per_ip_per_hour", 1)
+    codes = [client.post("/contact", json=MESSAGE).status_code for _ in range(2)]
+    assert codes == [200, 429]
+
+
+def test_unsent_email_is_a_503(client, monkeypatch):
+    def fail(subject, text, reply_to):
+        raise MailError("refused")
+
+    monkeypatch.setattr(contact_route, "send_email", fail)
+    assert client.post("/contact", json=MESSAGE).status_code == 503
