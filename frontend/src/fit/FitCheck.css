@@ -57,6 +57,11 @@
   }
 }
 
+/* Out of the layout (no extra gap) unless Cloudflare shows an interactive check. */
+.fit-turnstile:not([data-interactive]) {
+  position: absolute;
+}
+
 .fit-form-actions {
   display: flex;
   flex-wrap: wrap;

@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate, type MetaFunction } from 'react-router'
 import { ChatLauncher } from '../chat/ChatLauncher.tsx'
 import { ArrowRight } from '../components/icons.tsx'
+import { Turnstile, type TurnstileHandle } from '../components/Turnstile.tsx'
+import { TurnstileError } from '../components/turnstileScript.ts'
 import { activeRoleFor, fitProfiles, fitSteps, sampleReport } from '../content/fit.ts'
 import { pageMeta } from '../meta.ts'
 import { ApiError, createFitReport } from './api.ts'
@@ -22,6 +24,7 @@ function FitCheck() {
   const { setActiveRole } = useActiveRole()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const turnstile = useRef<TurnstileHandle>(null)
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -29,13 +32,19 @@ function FitCheck() {
     setPending(true)
     setError(null)
     try {
-      const { slug, report } = await createFitReport(jobDescription)
+      // Usually ready by the time the job description is pasted; otherwise this waits for it.
+      const token = await turnstile.current!.takeToken()
+      const { slug, report } = await createFitReport(jobDescription, token)
       const saved = { slug, report, created_at: new Date().toISOString() }
       rememberReport(saved)
       setActiveRole(activeRoleFor(saved))
       navigate('/fit/report')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong. Try again.')
+      setError(
+        err instanceof ApiError || err instanceof TurnstileError
+          ? err.message
+          : 'Something went wrong. Try again.',
+      )
       setPending(false)
     }
   }
@@ -71,6 +80,13 @@ function FitCheck() {
               maxLength={20000}
               readOnly={pending}
               placeholder="Paste the job description"
+            />
+            {/* Runs in the background; a box shows here only if Cloudflare needs a click. */}
+            <Turnstile
+              action="fit"
+              appearance="interaction-only"
+              className="fit-turnstile"
+              ref={turnstile}
             />
             {error && (
               <p className="fit-error" role="alert">

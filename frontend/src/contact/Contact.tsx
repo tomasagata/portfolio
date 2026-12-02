@@ -1,13 +1,17 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, type MetaFunction } from 'react-router'
 import type { RouteHandle } from '../components/Layout.tsx'
 import { ArrowRight, Check, Paperclip } from '../components/icons.tsx'
+import { Turnstile, type TurnstileHandle } from '../components/Turnstile.tsx'
+import { TurnstileError } from '../components/turnstileScript.ts'
 import { useCopy } from '../components/useCopy.ts'
 import { glance, topics, type TopicId } from '../content/contact.ts'
 import { sharePath } from '../content/fit.ts'
+import { ApiError } from '../fit/api.ts'
 import { useActiveRole } from '../fit/activeRole.ts'
 import { pageMeta } from '../meta.ts'
 import { site } from '../site.ts'
+import { sendContactMessage } from './api.ts'
 import './Contact.css'
 
 export const meta: MetaFunction = () =>
@@ -69,11 +73,41 @@ function Contact() {
   const { activeRole, clearActiveRole } = useActiveRole()
   const [topic, setTopic] = useState<TopicId>('role')
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  // Send stays disabled until the Turnstile widget shows its tick.
+  const [verified, setVerified] = useState(false)
+  const turnstile = useRef<TurnstileHandle>(null)
 
-  // No mail backend yet: the form shows its sent state without sending anything.
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setSent(true)
+    const form = new FormData(e.currentTarget)
+    const field = (name: string) => String(form.get(name) ?? '').trim()
+    setSending(true)
+    setError(null)
+    try {
+      const token = await turnstile.current!.takeToken()
+      await sendContactMessage(
+        {
+          topic,
+          name: field('name'),
+          email: field('email'),
+          company: field('company'),
+          message: field('message'),
+          report_slug: activeRole?.slug ?? null,
+        },
+        token,
+      )
+      setSent(true)
+    } catch (err) {
+      setError(
+        err instanceof ApiError || err instanceof TurnstileError
+          ? err.message
+          : 'Something went wrong. Try again.',
+      )
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -98,8 +132,8 @@ function Contact() {
               </span>
               <h2 id="contact-form-title">Message sent</h2>
               <p>
-                Tomas usually replies within one business day. A copy
-                {activeRole ? ', with the fit report,' : ''} went to your inbox.
+                {activeRole && 'The fit report link went with it. '}Tomas usually replies within
+                one business day.
               </p>
               {activeRole ? (
                 <Link className="btn btn-secondary" to={sharePath(activeRole.slug)}>
@@ -116,7 +150,12 @@ function Contact() {
             </div>
           ) : (
             // Remount when the role arrives (after hydration) so the prefilled company applies.
-            <form className="contact-form" onSubmit={onSubmit} key={activeRole ? 'role' : 'plain'}>
+            <form
+              className="contact-form"
+              onSubmit={onSubmit}
+              aria-busy={sending}
+              key={activeRole ? 'role' : 'plain'}
+            >
               <span className="eyebrow eyebrow-sm" id="contact-form-title">
                 Send a message
               </span>
@@ -202,14 +241,27 @@ function Contact() {
                 />
               </div>
 
+              {error && (
+                <p className="contact-error" role="alert">
+                  {error}
+                </p>
+              )}
+
               <div className="contact-submit">
-                <div className="contact-turnstile">
-                  <Check size={18} />
-                  [Cloudflare Turnstile check]
-                </div>
-                <button type="submit" className="btn btn-primary btn-lg">
-                  Send message
-                  <ArrowRight />
+                <Turnstile
+                  action="contact"
+                  appearance="always"
+                  className="contact-turnstile"
+                  onTokenChange={(t) => setVerified(!!t)}
+                  ref={turnstile}
+                />
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-lg"
+                  disabled={!verified || sending}
+                >
+                  {sending ? 'Sending…' : 'Send message'}
+                  {!sending && <ArrowRight />}
                 </button>
               </div>
             </form>

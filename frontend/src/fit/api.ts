@@ -63,14 +63,24 @@ export class ApiError extends Error {
   }
 }
 
-const messages: Record<number, string> = {
+/** Header the backend reads the Cloudflare Turnstile token from. */
+export const TURNSTILE_HEADER = 'X-Turnstile-Token'
+
+const fitMessages: Record<number, string> = {
+  403: "Couldn't verify you're human. Refresh the page and try again.",
   404: 'This report is no longer available.',
   422: 'The job description should be between 50 and 20,000 characters.',
   429: 'Too many fit checks from your network in the last hour. Try again later.',
   503: 'The AI model is busy right now. Try again in a minute.',
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+/** Call the backend. `messages` gives the text shown for an error status the backend sent no
+ *  message for. */
+export async function request<T>(
+  path: string,
+  init?: RequestInit,
+  messages: Record<number, string> = fitMessages,
+): Promise<T> {
   let response: Response
   try {
     response = await fetch(`${API_URL}${path}`, init)
@@ -93,10 +103,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 /** Runs a fit check (about 30 seconds) and saves it under a new share slug. */
-export function createFitReport(jobDescription: string) {
+export function createFitReport(jobDescription: string, turnstileToken: string) {
   return request<{ slug: string; report: FitReport }>('/fit', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', [TURNSTILE_HEADER]: turnstileToken },
     body: JSON.stringify({ job_description: jobDescription }),
   })
 }
